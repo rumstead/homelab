@@ -8,3 +8,4 @@ metadata:
         path: ksops
 files:
   - ./garmin-influxdb.sops.yaml
+  - ./garmin-tokens-seed.sops.yaml
