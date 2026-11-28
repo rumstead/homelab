@@ -1,0 +1,115 @@
+---
+# crete joins the tailnet once by hand (an interactive login by the owner); no
+# auth key is stored. Tailscale SSH and subnet routes stay off.
+- name: Download the Tailscale signing key
+  ansible.builtin.get_url:
+    url: "{{ tailscale_exit_node_repo_url }}/{{ ansible_facts.distribution_release }}.noarmor.gpg"
+    dest: "{{ tailscale_exit_node_keyring }}"
+    mode: "0644"
+  register: tailscale_exit_node_key
+
+- name: Write the Tailscale apt repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/tailscale.sources
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: {{ tailscale_exit_node_repo_url }}
+      Suites: {{ ansible_facts.distribution_release }}
+      Components: main
+      Architectures: amd64
+      Signed-By: {{ tailscale_exit_node_keyring }}
+  register: tailscale_exit_node_repo
+
+- name: Refresh the apt cache after a repo change
+  ansible.builtin.apt:
+    update_cache: true
+  when: tailscale_exit_node_key is changed or tailscale_exit_node_repo is changed
+
+- name: Install Tailscale
+  ansible.builtin.apt:
+    name: tailscale
+    state: present
+  # In check mode the repo is not in the apt cache before its first run.
+  ignore_errors: "{{ ansible_check_mode and (tailscale_exit_node_repo is changed or tailscale_exit_node_key is changed) }}"  # noqa: ignore-errors
+
+- name: Enable and start tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled.service
+    enabled: true
+    state: started
+  # In check mode the unit does not exist before the package is installed.
+  ignore_errors: "{{ ansible_check_mode and (tailscale_exit_node_repo is changed or tailscale_exit_node_key is changed) }}"  # noqa: ignore-errors
+
+# libvirt sets net.ipv4.ip_forward at runtime when it starts a NAT network, but
+# nothing persists it and IPv6 forwarding is off. systemd-networkd handles
+# router advertisements in userspace on br0, so IPv6 forwarding does not cost
+# crete its SLAAC address.
+- name: Enable IPv4 and IPv6 forwarding
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-tailscale-exit-node.conf
+    mode: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+  notify: Apply tailscale exit node sysctl
+
+# With br_netfilter loaded, forwarding can send bridged VM traffic through the
+# iptables FORWARD chain. It is not loaded on crete; say so if that changes.
+- name: Read bridge-nf-call-iptables
+  ansible.builtin.command: cat /proc/sys/net/bridge/bridge-nf-call-iptables
+  register: tailscale_exit_node_bridge_nf
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn when bridged traffic is sent through iptables
+  ansible.builtin.debug:
+    msg: >-
+      br_netfilter is active (bridge-nf-call-iptables=1). Bridged Talos VM
+      traffic now traverses the iptables FORWARD chain; check that the VMs
+      still reach the network.
+  when: tailscale_exit_node_bridge_nf.rc == 0 and tailscale_exit_node_bridge_nf.stdout | trim == '1'
+
+- name: Check that the tailscale CLI is installed
+  ansible.builtin.stat:
+    path: /usr/bin/tailscale
+  register: tailscale_exit_node_cli
+
+- name: Read the Tailscale login state
+  ansible.builtin.command: tailscale status --json
+  register: tailscale_exit_node_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: tailscale_exit_node_cli.stat.exists
+
+- name: Work out whether crete is logged in to the tailnet
+  ansible.builtin.set_fact:
+    tailscale_exit_node_logged_in: >-
+      {{ tailscale_exit_node_status is not skipped
+         and tailscale_exit_node_status.rc == 0
+         and (tailscale_exit_node_status.stdout | from_json).BackendState | default('NoState')
+             not in ['NoState', 'NeedsLogin'] }}
+
+- name: Tell the owner how to join the tailnet
+  ansible.builtin.debug:
+    msg:
+      - "crete is not logged in to Tailscale, so the exit node is not advertised yet."
+      - "Run once: sudo tailscale up --advertise-exit-node"
+      - "Then approve the exit node for crete in the Tailscale admin console (Machines, crete, Edit route settings, Use as exit node)."
+  when: not tailscale_exit_node_logged_in | bool
+
+- name: Read the advertised routes
+  ansible.builtin.command: tailscale debug prefs
+  register: tailscale_exit_node_prefs
+  changed_when: false
+  check_mode: false
+  when: tailscale_exit_node_logged_in | bool
+
+- name: Advertise crete as an exit node
+  ansible.builtin.command: tailscale set --advertise-exit-node
+  when:
+    - tailscale_exit_node_logged_in | bool
+    - "'0.0.0.0/0' not in ((tailscale_exit_node_prefs.stdout | from_json).AdvertiseRoutes | default([]) | list)"
+  changed_when: true

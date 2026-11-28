@@ -17,6 +17,8 @@
       tags: [host_scanning]
     - role: host_ids
       tags: [host_ids]
+    - role: tailscale_exit_node
+      tags: [tailscale_exit_node]
     - role: auto_updates
       tags: [auto_updates]
     - role: desktop
