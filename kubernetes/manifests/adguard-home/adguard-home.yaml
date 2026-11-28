@@ -102,6 +102,10 @@ metadata:
     lbipam.cilium.io/ips: "192.168.1.246"
 spec:
   type: LoadBalancer
+  # Delivers DNS only to an AdGuard pod on the receiving node, so AdGuard
+  # sees each client's own address. Cilium then announces the IP only from
+  # a node that runs AdGuard.
+  externalTrafficPolicy: Local
   selector:
     app: adguard-home
   ports:
