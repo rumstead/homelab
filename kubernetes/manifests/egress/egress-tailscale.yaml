@@ -39,6 +39,9 @@ specs:
           - ports:
               - port: "443"
                 protocol: TCP
+              # The control client tries port 80 to the control plane first.
+              - port: "80"
+                protocol: TCP
   # The ingress proxies reach DERP relays by IP on 443 and peers on whatever
   # UDP port their NAT maps, LAN devices included, so these rules are broad
   # by design and limited to the proxy pods. Each proxy also opens new
@@ -59,6 +62,13 @@ specs:
               - port: "1"
                 endPort: 65535
                 protocol: UDP
+      # The control client tries port 80 to the control plane first.
+      - toFQDNs:
+          - matchName: controlplane.tailscale.com
+        toPorts:
+          - ports:
+              - port: "80"
+                protocol: TCP
       - toEndpoints:
           - matchLabels:
               k8s:io.kubernetes.pod.namespace: argocd
