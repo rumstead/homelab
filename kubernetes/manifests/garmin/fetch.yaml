@@ -50,7 +50,7 @@ metadata:
   name: garmin-fetch
   namespace: garmin
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
