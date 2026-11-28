@@ -112,6 +112,7 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 - `kube-prometheus-stack`
 - `golf-etl`
 - `garmin` (Garmin health data in InfluxDB, shown in Grafana; see [kubernetes/manifests/garmin](kubernetes/manifests/garmin))
+- `mealie` (recipes, meal plans and shopping lists on SQLite, tailnet only; see [kubernetes/manifests/mealie](kubernetes/manifests/mealie))
 - `tailscale-operator`
 
 ## Networking and ingress details
@@ -140,6 +141,7 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
   - `lifts.tailb4b203.ts.net`
   - `golf-upload.tailb4b203.ts.net`
   - `adguard.tailb4b203.ts.net`
+  - `mealie.tailb4b203.ts.net`
 
 ## Secrets (SOPS)
 

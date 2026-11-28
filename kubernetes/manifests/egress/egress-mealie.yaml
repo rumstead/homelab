@@ -1,0 +1,24 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: egress
+  namespace: mealie
+specs:
+  # Recipe import fetches whatever recipe page the user pastes, so the pod
+  # reaches any website on 80 and 443. Mealie refuses to fetch private and
+  # internal addresses itself. Everything else, DNS aside, stays denied.
+  - endpointSelector:
+      matchLabels:
+        app: mealie
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toEntities:
+          - world
+        toPorts:
+          - ports:
+              - port: "80"
+                protocol: TCP
+              - port: "443"
+                protocol: TCP
