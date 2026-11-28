@@ -43,7 +43,7 @@ Importing a recipe from a URL makes the pod fetch an arbitrary website the user 
 - Nothing else is allowed: no other ports, no cluster services, no LAN.
 
 ### Phone-home
-The only non-recipe request Mealie makes is the release check: the admin About page calls `https://api.github.com/repos/mealie-recipes/mealie/releases/latest` (`core/release_checker.py`, cached for a day). It has no environment switch; it covers itself under the 443 rule and sends nothing about the install. Mealie has no telemetry or analytics calls (`services/analytics` only computes counts for the admin page).
+The only non-recipe request Mealie makes is the release check: the admin About page calls `https://api.github.com/repos/mealie-recipes/mealie/releases/latest` (`core/release_checker.py`, cached until Mealie restarts). It has no environment switch; it covers itself under the 443 rule and sends nothing about the install. Mealie has no telemetry or analytics calls (`services/analytics` only computes counts for the admin page).
 
 ### Backups
 Mealie v3.31.0 has no scheduled backup; backups are created and restored by hand from the admin page (Backups) and are written to `/app/data/backups` on the same volume. Nothing is scheduled by this change. A backup archive therefore protects against an app-level mistake (a bad import, a deleted recipe), not against loss of the disk or the PVC. Off-box copies wait for the homelab backup work.
