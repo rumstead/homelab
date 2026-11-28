@@ -67,3 +67,40 @@ spec:
               1. Was it clean? ssh acemagic 'last -x -F | head -5' (a "shutdown" line means planned)
               2. Panic text: ssh acemagic 'sudo ls -la /var/lib/systemd/pstore /var/crash'
               3. Previous boot kernel log: ssh acemagic 'journalctl -b -1 -k | grep -iE "hung|panic|blocked for more than"'
+
+    # The Prometheus volume is local-path, which the kubelet reports no usage
+    # for, so these read Prometheus's own TSDB size. retentionSize is 9GB in
+    # kube-prometheus-stack-app.yaml; above it Prometheus deletes the oldest
+    # blocks, keeping less than the 15 days of history. The volume itself sits
+    # on the worker's /var, which the node filesystem alerts cover.
+    # The instance label is the pod IP and changes on restart, hence max by (pod).
+    - name: prometheus-storage.rules
+      rules:
+        - alert: PrometheusStorageNearRetentionSize
+          expr: |
+            max by (pod) (
+              prometheus_tsdb_storage_blocks_bytes{job="kube-prometheus-stack-prometheus"}
+              + prometheus_tsdb_wal_storage_size_bytes{job="kube-prometheus-stack-prometheus"}
+              + prometheus_tsdb_head_chunks_storage_size_bytes{job="kube-prometheus-stack-prometheus"}
+            ) > 0.85 * 9e9
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Prometheus holds {{ $value | humanize1024 }}B, near its 9GB retention size"
+            description: >-
+              At 9GB Prometheus starts deleting the oldest data, so the weekly dashboard's
+              last-week panels lose history. Raise retentionSize and the volume in
+              kubernetes/argocd-apps/monitoring/kube-prometheus-stack-app.yaml, or find the
+              metrics that grew: topk(10, count by (__name__) ({__name__=~".+"})).
+
+        - alert: PrometheusDeletedDataForSize
+          expr: |
+            sum by (pod) (increase(prometheus_tsdb_size_retentions_total{job="kube-prometheus-stack-prometheus"}[1d])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Prometheus deleted data to stay under 9GB; it keeps {{ with query \"(time() - min(prometheus_tsdb_lowest_timestamp_seconds{job='kube-prometheus-stack-prometheus'})) / 86400\" }}{{ . | first | value | printf \"%.1f\" }}{{ end }} days, not 15"
+            description: >-
+              Size-based retention removed the oldest blocks in the last day. Raise
+              retentionSize and the volume, or cut the metrics that grew.
