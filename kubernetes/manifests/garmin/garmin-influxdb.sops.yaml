@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: garmin-influxdb
+    namespace: garmin
+type: Opaque
+stringData:
+    admin-password: ENC[AES256_GCM,data:oxZAK2TJ5Pc2rPhh1fy7ulIWeK5IaBbOL32cbJXx9lRTlaltHxvlbZpdNI+2Sw3d,iv:umJjLZG5spdRdou3VWAWjuJH+Ok8/WqHK0WMp/dpsZA=,tag:odZlCSpA9ntmpaVhJkIMDA==,type:str]
+    garmin-password: ENC[AES256_GCM,data:WVAOUWgm125EUM6TSO6T4gmCctCnBIw6AvZ59vqJIw8qM4YHk0qo5MIz3bJ7k658,iv:Q0IvqklWPkr+d9YxXIUPWFlwrGhzN5gs9S06sz/X+0s=,tag:69r5H4paQyAXv9wc7PpiIA==,type:str]
+    grafana-password: ENC[AES256_GCM,data:CKj6FTxqwuNPnGjxLqHGwC2pg3zUNbLUHMRW8Gq4SfuOw1lpqwcLQ+YMcWDmFnP/,iv:3HiNi5BYFb4FShNqo4LRNGa1dTcmf03v715AlxxJj8Q=,tag:u9I3SjQsvYV3Fhx6gAouSA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBIV01vdlRCMnd6MXJoWU53
+            ZGQvSVBZWDNBVit1MGc1R0p1c0NTMTNLT0RZCitUdVVHdFo2dXNKSFRGV1hxcUNl
+            YVAyQ0hPdDFTUXhOM2p3NkZOVWpESGMKLS0tIHF1d2pqWVJsSDdkODdNQWwwWTFi
+            dTlGOWlGNFJXdXo2eTBVMVB2TzBTcWsKo0hnCEEB+REuXn5z4RAs6zqZdDrUplaD
+            hjPPIXtrIisZ1NEMmadynBDJk+3WUfkpVQOx8XeYi0Y/6sjxcTOGPQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age16jjl5fju6syvlmqryqnscc80ertz87fydjf8dxfuhm77ycuw0clqwuyn85
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-28T19:52:45Z"
+    mac: ENC[AES256_GCM,data:Ve++j3FQhF/KqXdCGQILKleFzN4F2XkjMCil4q3CETiqptF9c7PPyUgPpyKJsppDlVAay7MbHnnKLRDRNOm8+wS0bceCOOV8HODQGi9h8rRjfNa9SIUhB6CCidn3kEgR9IlHXWZZxhlRL0BPukg1/M7ts2SzC4NxwDNQaxecMvQ=,iv:NIxgZjONHg+vIkd9jQ1BiZ0Qd8zJJ9T2xs6S1sfmzpM=,tag:jp66eMaMPd4LQZXM6Tqanw==,type:str]
+    version: 3.13.3

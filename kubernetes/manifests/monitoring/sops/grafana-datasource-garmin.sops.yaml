@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: grafana-datasource-garmin
+    namespace: monitoring
+    labels:
+        grafana_datasource: "1"
+type: Opaque
+stringData:
+    garmin-influxdb.yaml: ENC[AES256_GCM,data:lXRSlxalOf1b/5mKW0yQ/j2X5EiVqJJP4hAtVv4fPHNNUh8ZwnXrTODISt9L3ONPki4Ha8nVj1VIeQcQ0rnCRVBaXqO8CWMbdKZrnHiKp9mqXyT4fHhWp6YnuJ8zvxfYWy2NhCNW1VG4VGC0pC/HiheigKerp1JcEet3ec7ZTlAy11mLwDrjV1Tc/cM8vSN1SIj6vgh5+FpDzA9Xp+WJsiazjmhPUaNUgeu4banrbYkMZjubfo8FkcWpx20qyA3kJhu9DHOhBWfKe1NfvBFAuP0XMl19YGT3MkKWbzgnV3ydwGJq+l7+/pHKf6d0bEkvvuE0rR1cYIVNHMB4y3Y3WN8B0BcUNHadCDpuL3yYhasI6S8Y45GqfyhGBRiAI2/wELJqbI0i3CmSWSg4Q9Kqnpdft0cRk0Juw6ATcTLHRRhvy1FX2SKzw8HXZLMmox81bdWf+FMKZNmUWJ6fsUdi+xFnrd7r3+uWMSn8KJ0SsC5zSODAeA==,iv:2eX7oWngmTIASx53N6ziYu3YAb29tHdqc0UpHV/LLQ0=,tag:PrnYbOYtMgwUyJjPGJ39Ag==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAvOTloYWEzZEg0ZFlGUXdO
+            dUdibHVvYmZCM0k5TjRmNnpNZ1dvV0crN1ZVCkJ2cXh0K1VHYXlFaWpKQktBRHN6
+            WloxQlVYSU9yN3IzaGZWblZBemwzWlkKLS0tIEZ2cHFFZGtCcyticjlBUWp4b05x
+            dlN5azJJNzdMaytCVnp3NVZlcVRTZEkKgwdh3Ozwy2uGR6mzDzJMiqsVcPIqnzQB
+            /y+ssKO+uxum3Nu9LAm9d7ULAXP4lTrxF9hevKbg9zVLGr+xMjsStg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age16jjl5fju6syvlmqryqnscc80ertz87fydjf8dxfuhm77ycuw0clqwuyn85
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-28T19:52:45Z"
+    mac: ENC[AES256_GCM,data:VuHXUITUkxnS++nd6VIaenro385LosAEL8B0ZCfX6ogvePD9zTFsXxUUPqGWKx1ZiDmhs1Yz9jM23TTExsEz6Xiq0JCv7rUluvf72KVYGVjxSl0aiLewpSMOgehsNoIVUCpS/lzpQPM5UnnZ+qmo/KtsZSLgI/cDmByoE3G/2Wc=,iv:e4th9UDSVgaydbcUx1se8G62prdWRSRabFd9oW2S3QQ=,tag:VSSrSrmf7C33x6tXdaJRrQ==,type:str]
+    version: 3.13.3
