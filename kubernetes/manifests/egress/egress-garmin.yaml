@@ -1,0 +1,30 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: egress
+  namespace: garmin
+specs:
+  # The fetcher logs in with stored tokens only: it refreshes them at
+  # diauth.garmin.com and calls the API at connectapi.garmin.com. It writes
+  # to InfluxDB, which needs only DNS.
+  - endpointSelector:
+      matchLabels:
+        app: garmin-fetch
+    enableDefaultDeny:
+      egress: false
+      ingress: false
+    egress:
+      - toFQDNs:
+          - matchName: connectapi.garmin.com
+          - matchName: diauth.garmin.com
+        toPorts:
+          - ports:
+              - port: "443"
+                protocol: TCP
+      - toEndpoints:
+          - matchLabels:
+              app: influxdb
+        toPorts:
+          - ports:
+              - port: "8086"
+                protocol: TCP

@@ -111,6 +111,7 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 - `adguard-home`
 - `kube-prometheus-stack`
 - `golf-etl`
+- `garmin` (Garmin health data in InfluxDB, shown in Grafana; see [kubernetes/manifests/garmin](kubernetes/manifests/garmin))
 - `tailscale-operator`
 
 ## Networking and ingress details
