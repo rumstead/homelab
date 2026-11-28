@@ -4,7 +4,7 @@
 # the library rewrites the file, so the live tokens sit on the garmin-tokens
 # volume. The seed-tokens init container copies the garmin-tokens-seed Secret
 # there on first start and whenever the Secret's content changes.
-# replicas is 0 until garmin-tokens-seed.sops.yaml exists; the steps are in
+# When the session is lost, a new seed is created as described in
 # openspec/changes/add-garmin-health-dashboards/design.md.
 apiVersion: v1
 kind: PersistentVolumeClaim
