@@ -1,0 +1,4 @@
+---
+- name: Apply tailscale exit node sysctl
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/99-tailscale-exit-node.conf
+  changed_when: true
