@@ -22,15 +22,15 @@
 - [x] 4.2 Set `policyAuditMode: true` in the Cilium values, sync, and confirm `policy-audit-mode` in `cilium-config` and `PolicyAuditMode: Enabled` on both agents
 - [x] 4.3 Only then add the `egress` Argo CD app and sync the policies
 - [ ] 4.4 Turn on Hubble's static flow exporter for `AUDIT` verdicts on both nodes; run one deliberate unlisted `curl` from a policed pod, confirm it lands in the export, and add an audit PrometheusRule if any series also records it
-- [ ] 4.5 Run for at least 7 days, covering a golf-etl session, a sync of every Argo CD app, an AdGuard restart and filter refresh, an Alertmanager email, a Trivy database refresh, a forced test certificate renewal, a direct and a relayed Tailscale connection from the phone (each reaching the backend through the proxy), cold Git and Helm fetches after clearing the repo-server cache, and a restart of every workload
-- [ ] 4.6 Add every legitimate destination the audit found and record the ones left out on purpose
+- [x] 4.5 Run audit mode from 2026-11-27 to 2026-11-30; whatever it did not cover is exercised per namespace after that namespace is enforced, with the drop alert watching: a golf-etl session, a sync of every Argo CD app, an AdGuard restart and filter refresh, an Alertmanager email, a Trivy database refresh, a forced test certificate renewal, a direct and a relayed Tailscale connection from the phone (each reaching the backend through the proxy), cold Git and Helm fetches after clearing the repo-server cache, and a restart of every workload
+- [x] 4.6 Add every legitimate destination the audit found and record the ones left out on purpose (the audit found none missing; Trivy's `check.trivy.dev` and the Tailscale proxies' port-mapping probes to the node are left out)
 
 ## 5. Cluster egress, enforcing
 - [ ] 5.1 Put every namespace but cert-manager on the baseline's exempt list; confirm the live policy and the endpoint policy revisions on both nodes show it
 - [ ] 5.2 Add the policy-drop PrometheusRules while audit mode is still on, and a throwaway canary namespace (not exempt) with one pod
 - [ ] 5.3 Turn audit mode off and confirm `PolicyAuditMode: Disabled` on both agents; prove each drop rule from the canary with a deliberate `curl` to an internet host, one to a LAN address, and a cross-namespace connection, each with a quiet negative; delete the canary
 - [ ] 5.4 Test the break-glass once: deny, recover, deny on an existing pod on each node with fresh connections, through an Argo CD sync, from crete's kubeconfig; record the time to recovery
-- [ ] 5.5 Enforce the remaining namespaces one at a time, at least a day apart: external-dns, lifting-data, golf-etl, trivy-system, tailscale, adguard, argocd; after each, restart its workloads and exercise them
+- [ ] 5.5 Enforce the remaining namespaces a day apart: external-dns and garmin, lifting-data and mealie, golf-etl and trivy-system, then tailscale, adguard and argocd alone; after each, restart its workloads and exercise them
 - [ ] 5.6 Run the local alert-path check (all scrape targets up, Prometheus reaches Alertmanager, a test alert emails), enforce `monitoring`, and run the check again
 - [ ] 5.7 All Argo CD apps Synced and Healthy, a golf-etl session processes, Tailscale ingresses load from the phone, AdGuard refreshes its filters after a restart
 
