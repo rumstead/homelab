@@ -24,8 +24,12 @@ spec:
               passwordKey: admin-password
             service:
               type: ClusterIP
-            # No usage reports, update checks or Gravatar lookups, so Grafana
-            # needs no internet egress.
+            # Installed before Grafana starts when missing from the volume;
+            # Grafana does not start if the install fails. A pinned version
+            # that is already installed is never checked or downloaded again.
+            plugins:
+              - marcusolsson-hourly-heatmap-panel@2.0.1
+            # No usage reports, update checks or Gravatar lookups.
             grafana.ini:
               analytics:
                 reporting_enabled: false
