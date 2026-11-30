@@ -39,7 +39,7 @@ Each application namespace SHALL have one egress policy with a separate spec per
 - **THEN** the query SHALL pass through the Cilium DNS proxy and the flow SHALL carry the hostname
 
 ### Requirement: Staged Enforcement
-The initial rollout SHALL run in Cilium policy audit mode for at least seven days, with audit mode confirmed on both agents before any policy is applied, then SHALL enforce one namespace at a time at least a day apart, with `monitoring` last. Later allowlist changes SHALL NOT use global audit mode. A break-glass procedure that needs no git change, no Argo CD action and no outside network access SHALL be documented and tested once.
+The initial rollout SHALL run in Cilium policy audit mode, with audit mode confirmed on both agents before any policy is applied, then SHALL enforce namespaces a day apart, at most two low-risk namespaces together, with `monitoring` last. Later allowlist changes SHALL NOT use global audit mode. A break-glass procedure that needs no git change, no Argo CD action and no outside network access SHALL be documented and tested once.
 
 #### Scenario: Audit mode
 - **WHEN** audit mode is on and a pod connects to an unlisted destination

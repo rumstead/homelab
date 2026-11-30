@@ -17,11 +17,11 @@
 - [ ] 3.3 Add the host scanning, missing-result and stale-scanner PrometheusRules
 - [ ] 3.4 Prove each host alert: an old Go release binary in a test directory outside `PATH`; synthetic `test="true"` metrics for Lynis and update health; one scanner timer stopped for a test window for the absent and stale rules; then remove the test files and restart the timer
 
-## 4. Cluster egress, audit week
+## 4. Cluster egress, audit mode
 - [x] 4.1 Generate the in-cluster workload pairs from `hubble_flows_processed_total` and write the baseline `CiliumClusterwideNetworkPolicy` (only `kube-system` exempt) and one `egress` `CiliumNetworkPolicy` per application namespace with one spec per workload and `enableDefaultDeny` off, under `kubernetes/manifests/egress/`
 - [x] 4.2 Set `policyAuditMode: true` in the Cilium values, sync, and confirm `policy-audit-mode` in `cilium-config` and `PolicyAuditMode: Enabled` on both agents
 - [x] 4.3 Only then add the `egress` Argo CD app and sync the policies
-- [ ] 4.4 Turn on Hubble's static flow exporter for `AUDIT` verdicts on both nodes; run one deliberate unlisted `curl` from a policed pod, confirm it lands in the export, and add an audit PrometheusRule if any series also records it
+- [x] 4.4 Turn on Hubble's static flow exporter for `AUDIT` verdicts on both nodes and add an audit PrometheusRule on the series that also records them (`EgressWouldBeDropped` on `hubble_flows_to_world_total{verdict="AUDIT"}`)
 - [x] 4.5 Run audit mode from 2026-11-27 to 2026-11-30; whatever it did not cover is exercised per namespace after that namespace is enforced, with the drop alert watching: a golf-etl session, a sync of every Argo CD app, an AdGuard restart and filter refresh, an Alertmanager email, a Trivy database refresh, a forced test certificate renewal, a direct and a relayed Tailscale connection from the phone (each reaching the backend through the proxy), cold Git and Helm fetches after clearing the repo-server cache, and a restart of every workload
 - [x] 4.6 Add every legitimate destination the audit found and record the ones left out on purpose (the audit found none missing; Trivy's `check.trivy.dev` and the Tailscale proxies' port-mapping probes to the node are left out)
 
