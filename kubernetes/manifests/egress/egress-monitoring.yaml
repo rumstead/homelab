@@ -37,8 +37,9 @@ specs:
                 protocol: TCP
               - port: "9256"
                 protocol: TCP
-  # Grafana installs its plugins, core data sources included, from
-  # grafana.com. Usage reporting and update checks are off in its settings.
+  # Grafana installs a plugin missing from its volume through grafana.com,
+  # which redirects the download to storage.googleapis.com. Usage reporting
+  # and update checks are off in its settings.
   # It reads the Garmin data from InfluxDB in the garmin namespace.
   - endpointSelector:
       matchLabels:
@@ -49,6 +50,7 @@ specs:
     egress:
       - toFQDNs:
           - matchName: grafana.com
+          - matchName: storage.googleapis.com
         toPorts:
           - ports:
               - port: "443"

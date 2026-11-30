@@ -46,7 +46,7 @@ A copy of the MCP's file in the cluster would refresh within a day, and the MCP'
 ### Grafana
 - Data source `Garmin-InfluxDB` (uid `garmin_influxdb`, InfluxQL, user `grafana`, database `GarminStats`, not default) provisioned from the Secret `grafana-datasource-garmin` in `monitoring`, labelled `grafana_datasource: "1"` and encrypted as `monitoring/sops/grafana-datasource-garmin.sops.yaml`. The password exists only in that Secret and in `garmin-influxdb`.
 - Dashboard ConfigMap `grafana-dashboard-garmin` from the v0.5.0 `Garmin-Grafana-Dashboard.json`. The `${DS_GARMIN_STATS}` import input is replaced with the uid `garmin_influxdb`, `__inputs`/`__requires` are removed and the `TimeZone` variable defaults to `America/New_York`. It is about 400KB, over the 256KB annotation limit of client-side apply; the kube-prometheus-stack Application that syncs `kubernetes/manifests/monitoring` uses `ServerSideApply=true`, so this is fine there.
-- Two panels ("Hourly walk heatmap", "Sleep Regularity") use the `marcusolsson-hourly-heatmap-panel` plugin (2.0.1, signed). It is installed once on Grafana's volume (`/var/lib/grafana/plugins`), downloaded on crete and checked against the sha256 grafana.com publishes, so Grafana itself never downloads plugins and its egress stays closed. It survives restarts and upgrades; if Grafana's volume is lost, copy it in again the same way.
+- Two panels ("Hourly walk heatmap", "Sleep Regularity") use the `marcusolsson-hourly-heatmap-panel` plugin (2.0.1, signed, the final release; its repository is archived). The kube-prometheus-stack values pin it in Grafana's `plugins` list, so Grafana installs it before starting when it is missing from its volume, through `grafana.com` and `storage.googleapis.com` on 443 (both in Grafana's egress allowlist). Once installed, the pinned version is never checked or downloaded again.
 
 ### Egress
 - `egress-garmin.yaml`: pods labelled `app: garmin-fetch` reach `connectapi.garmin.com` and `diauth.garmin.com` on 443 and `app: influxdb` on 8086. With stored tokens, garminconnect 0.3.2 sends every API call to `connectapi` (`client.py:157`, `:1093-1095`, `:1140`) and refreshes at `diauth` (`client.py:110`). The SSO hosts are only for an email and password login, which the cluster does not do. InfluxDB gets nothing beyond the baseline's DNS.
@@ -85,5 +85,4 @@ A copy of the MCP's file in the cluster would refresh within a day, and the MCP'
 6. Rollback: delete the Application. The PVCs use the `Retain` reclaim policy, so the data stays on the node until removed by hand.
 
 ## Open Questions
-- Should Grafana be allowed to download the hourly heatmap plugin (`storage.googleapis.com` on 443), or should the two panels that use it be dropped from the dashboard?
 - Backfill history from Garmin with a one-off `MANUAL_START_DATE` run once the fetcher is up?
