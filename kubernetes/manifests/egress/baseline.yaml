@@ -23,8 +23,6 @@ spec:
           # allowlist is enforced.
           - adguard
           - argocd
-          - external-dns
-          - garmin
           - golf-etl
           - lifting-data
           - mealie
