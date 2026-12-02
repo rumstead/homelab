@@ -24,8 +24,6 @@ spec:
           - adguard
           - argocd
           - golf-etl
-          - lifting-data
-          - mealie
           - monitoring
           - tailscale
           - trivy-system
