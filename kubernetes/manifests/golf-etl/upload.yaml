@@ -72,7 +72,7 @@ spec:
             - name: nginx-run
               mountPath: /run
         - name: tusd
-          image: tusproject/tusd:v2.10.3
+          image: tusproject/tusd:v2.10.4
           args:
             - -host=127.0.0.1
             - -port=8081

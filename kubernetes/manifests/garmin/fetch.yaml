@@ -70,7 +70,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: seed-tokens
-          image: thisisarpanghosh/garmin-fetch-data:v0.5.0
+          image: thisisarpanghosh/garmin-fetch-data:v0.6.0
           command: ["/bin/sh", "/scripts/seed-tokens.sh"]
           securityContext:
             allowPrivilegeEscalation: false
@@ -94,7 +94,7 @@ spec:
               mountPath: /tokens
       containers:
         - name: fetch
-          image: thisisarpanghosh/garmin-fetch-data:v0.5.0
+          image: thisisarpanghosh/garmin-fetch-data:v0.6.0
           env:
             - name: INFLUXDB_HOST
               value: influxdb
