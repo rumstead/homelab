@@ -23,10 +23,8 @@ spec:
           # allowlist is enforced.
           - adguard
           - argocd
-          - golf-etl
           - monitoring
           - tailscale
-          - trivy-system
   enableDefaultDeny:
     egress: true
     ingress: false
