@@ -12,6 +12,11 @@ spec:
     - repoURL: https://pkgs.tailscale.com/helmcharts
       chart: tailscale-operator
       targetRevision: 1.104.7
+      helm:
+        valuesObject:
+          proxyConfig:
+            # kubernetes/manifests/tailscale/proxyclass.yaml
+            defaultProxyClass: homelab
     - repoURL: https://github.com/rumstead/homelab.git
       targetRevision: main
       path: kubernetes/manifests/tailscale

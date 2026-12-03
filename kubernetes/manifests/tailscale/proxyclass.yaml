@@ -1,0 +1,14 @@
+# Default for every Tailscale Ingress and Service proxy. The proxies run
+# behind the node, which has no NAT-PMP, PCP or UPnP, so port-mapping probes
+# to it (UDP 5351 and 1900) only produce dropped flows.
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: homelab
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        env:
+          - name: TS_DISABLE_PORTMAPPER
+            value: "true"
