@@ -24,7 +24,6 @@ spec:
           - adguard
           - argocd
           - monitoring
-          - tailscale
   enableDefaultDeny:
     egress: true
     ingress: false
