@@ -125,6 +125,12 @@
     group: root
     mode: "0755"
 
+# A proof run's test samples keep the test alert firing until they are gone.
+- name: Remove test samples left by a proof run
+  ansible.builtin.file:
+    path: "{{ tailscale_exit_node_textfile_dir }}/tailscale_test.prom"
+    state: absent
+
 - name: Install the Tailscale health metrics service
   ansible.builtin.copy:
     dest: /etc/systemd/system/tailscale-health-metrics.service

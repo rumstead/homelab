@@ -5,7 +5,9 @@ tailscale_self_online is what the control server says about crete, the same
 flag the Tailscale app on other devices shows. tailscaled can be running and
 logged in while that flag is 0. TAILSCALE_HEALTH_TEST=1 adds test="true" to
 every sample, and TAILSCALE_HEALTH_FORCE_OFFLINE=1 reports crete as offline,
-so the alert can be proven without taking Tailscale down.
+so the alert can be proven without taking Tailscale down. The test samples
+go to tailscale_test.prom; delete it after the proof (the Ansible role also
+removes it).
 """
 import json
 import os
@@ -20,15 +22,19 @@ OUTPUT = os.path.join(TEXTFILE_DIR, "tailscale_test.prom" if TEST else "tailscal
 
 
 def read_status():
-    out = subprocess.run(
-        ["tailscale", "status", "--json", "--peers=false"],
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    if out.returncode != 0:
+    """tailscaled's status, or None when it did not answer usefully."""
+    try:
+        out = subprocess.run(
+            ["tailscale", "status", "--json", "--peers=false"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if out.returncode != 0:
+            return None
+        return json.loads(out.stdout)
+    except (subprocess.TimeoutExpired, OSError, ValueError):
         return None
-    return json.loads(out.stdout)
 
 
 def main():
