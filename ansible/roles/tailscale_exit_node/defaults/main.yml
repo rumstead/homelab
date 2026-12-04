@@ -1,3 +1,4 @@
 ---
 tailscale_exit_node_keyring: /usr/share/keyrings/tailscale-archive-keyring.gpg
 tailscale_exit_node_repo_url: https://pkgs.tailscale.com/stable/ubuntu
+tailscale_exit_node_textfile_dir: /var/lib/node_exporter/textfile

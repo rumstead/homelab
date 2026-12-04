@@ -113,3 +113,66 @@
     - tailscale_exit_node_logged_in | bool
     - "'0.0.0.0/0' not in ((tailscale_exit_node_prefs.stdout | from_json).AdvertiseRoutes | default([]) | list)"
   changed_when: true
+
+# Every minute, crete's own view of its tailnet state goes to node_exporter,
+# so an alert fires when the control server marks crete offline while
+# tailscaled is still running.
+- name: Install the Tailscale health metrics script
+  ansible.builtin.copy:
+    src: tailscale-health-metrics
+    dest: /usr/local/sbin/tailscale-health-metrics
+    owner: root
+    group: root
+    mode: "0755"
+
+# A proof run's test samples keep the test alert firing until they are gone.
+- name: Remove test samples left by a proof run
+  ansible.builtin.file:
+    path: "{{ tailscale_exit_node_textfile_dir }}/tailscale_test.prom"
+    state: absent
+
+- name: Install the Tailscale health metrics service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/tailscale-health-metrics.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Write crete's Tailscale state as node_exporter metrics
+      After=tailscaled.service
+
+      [Service]
+      Type=oneshot
+      Environment=TAILSCALE_HEALTH_TEXTFILE_DIR={{ tailscale_exit_node_textfile_dir }}
+      ExecStart=/usr/local/sbin/tailscale-health-metrics
+  notify: Reload systemd for tailscale health
+
+- name: Install the Tailscale health metrics timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/tailscale-health-metrics.timer
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Run tailscale-health-metrics every minute
+
+      [Timer]
+      OnCalendar=minutely
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+  notify: Reload systemd for tailscale health
+
+- name: Flush the Tailscale health handlers
+  ansible.builtin.meta: flush_handlers
+
+# In check mode the unit files above are not written yet.
+- name: Enable the Tailscale health metrics timer
+  ansible.builtin.systemd_service:
+    name: tailscale-health-metrics.timer
+    enabled: true
+    state: started
+  ignore_errors: "{{ ansible_check_mode }}"  # noqa: ignore-errors
