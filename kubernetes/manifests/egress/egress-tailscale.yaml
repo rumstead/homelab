@@ -42,6 +42,15 @@ specs:
               # The control client tries port 80 to the control plane first.
               - port: "80"
                 protocol: TCP
+      # tailscaled also dials the control plane by addresses it resolved
+      # itself, which carry no hostname in Cilium; these are
+      # controlplane.tailscale.com's addresses.
+      - toCIDR:
+          - 192.200.0.0/24
+        toPorts:
+          - ports:
+              - port: "80"
+                protocol: TCP
   # The ingress proxies reach DERP relays by IP on 443 and peers on whatever
   # UDP port their NAT maps, LAN devices included, so these rules are broad
   # by design and limited to the proxy pods. Each proxy also opens new
@@ -62,9 +71,16 @@ specs:
               - port: "1"
                 endPort: 65535
                 protocol: UDP
-      # The control client tries port 80 to the control plane first.
+      # The control client tries port 80 to the control plane first, by name
+      # or by addresses tailscaled resolved itself.
       - toFQDNs:
           - matchName: controlplane.tailscale.com
+        toPorts:
+          - ports:
+              - port: "80"
+                protocol: TCP
+      - toCIDR:
+          - 192.200.0.0/24
         toPorts:
           - ports:
               - port: "80"
