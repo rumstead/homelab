@@ -1,0 +1,51 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: host-tailscale-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: host-tailscale.rules
+      rules:
+        # Written every minute by tailscale-health-metrics on crete (Ansible
+        # role tailscale_exit_node). Test samples carry test="true" and still
+        # fire, so a proof run shows up as a test in the email.
+        - alert: TailscaleHostOffline
+          expr: |
+            tailscale_self_online{job="host-node-exporter"} == 0
+            or
+            tailscale_backend_running{job="host-node-exporter"} == 0
+          for: 10m
+          labels:
+            severity: warning
+            alert_class: host
+          annotations:
+            summary: "crete is offline on the tailnet{{ if eq $labels.test \"true\" }} (test){{ end }}"
+            description: >-
+              The Tailscale control server reports crete offline, or tailscaled's
+              backend is not running, so phones cannot use crete as an exit node
+              or reach it by its tailnet name.
+            runbook: |
+              1. ssh 192.168.1.234 'tailscale status --self; journalctl -u tailscaled --since -1h --no-pager | tail -50'
+              2. If tailscaled is running but crete stays offline: sudo systemctl restart tailscaled
+
+        - alert: TailscaleHostMetricsMissing
+          expr: |
+            absent(tailscale_metrics_timestamp_seconds{job="host-node-exporter", test!="true"})
+            or
+            time() - tailscale_metrics_timestamp_seconds{job="host-node-exporter", test!="true"} > 600
+            or
+            tailscale_status_ok{job="host-node-exporter", test!="true"} == 0
+          for: 15m
+          labels:
+            severity: warning
+            alert_class: host
+          annotations:
+            summary: "crete's Tailscale health metrics are missing or stale"
+            description: >-
+              tailscale-health-metrics has not written fresh metrics, or
+              `tailscale status` did not answer, so TailscaleHostOffline cannot fire.
+            runbook: |
+              1. ssh 192.168.1.234 'systemctl status tailscale-health-metrics.timer tailscale-health-metrics.service --no-pager'

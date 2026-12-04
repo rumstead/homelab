@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Writes crete's Tailscale state as node_exporter textfile metrics.
+
+tailscale_self_online is what the control server says about crete, the same
+flag the Tailscale app on other devices shows. tailscaled can be running and
+logged in while that flag is 0. TAILSCALE_HEALTH_TEST=1 adds test="true" to
+every sample, and TAILSCALE_HEALTH_FORCE_OFFLINE=1 reports crete as offline,
+so the alert can be proven without taking Tailscale down.
+"""
+import json
+import os
+import subprocess
+import tempfile
+import time
+
+TEXTFILE_DIR = os.environ.get("TAILSCALE_HEALTH_TEXTFILE_DIR", "/var/lib/node_exporter/textfile")
+TEST = os.environ.get("TAILSCALE_HEALTH_TEST") == "1"
+FORCE_OFFLINE = os.environ.get("TAILSCALE_HEALTH_FORCE_OFFLINE") == "1"
+OUTPUT = os.path.join(TEXTFILE_DIR, "tailscale_test.prom" if TEST else "tailscale.prom")
+
+
+def read_status():
+    out = subprocess.run(
+        ["tailscale", "status", "--json", "--peers=false"],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    if out.returncode != 0:
+        return None
+    return json.loads(out.stdout)
+
+
+def main():
+    status = read_status()
+    labels = '{test="true"}' if TEST else ""
+    lines = [
+        "# HELP tailscale_status_ok Whether `tailscale status` answered.",
+        "# TYPE tailscale_status_ok gauge",
+        f"tailscale_status_ok{labels} {0 if status is None else 1}",
+    ]
+    if status is not None:
+        this = status.get("Self") or {}
+        online = 0 if FORCE_OFFLINE else int(bool(this.get("Online")))
+        lines += [
+            "# HELP tailscale_backend_running Whether tailscaled's backend state is Running.",
+            "# TYPE tailscale_backend_running gauge",
+            f"tailscale_backend_running{labels} {int(status.get('BackendState') == 'Running')}",
+            "# HELP tailscale_self_online Whether the control server reports crete online.",
+            "# TYPE tailscale_self_online gauge",
+            f"tailscale_self_online{labels} {online}",
+            "# HELP tailscale_exit_node_offered Whether crete offers itself as an exit node.",
+            "# TYPE tailscale_exit_node_offered gauge",
+            f"tailscale_exit_node_offered{labels} {int(bool(this.get('ExitNodeOption')))}",
+            "# HELP tailscale_health_warnings Number of health warnings tailscaled reports.",
+            "# TYPE tailscale_health_warnings gauge",
+            f"tailscale_health_warnings{labels} {len(status.get('Health') or [])}",
+        ]
+    lines += [
+        "# HELP tailscale_metrics_timestamp_seconds When these metrics were written.",
+        "# TYPE tailscale_metrics_timestamp_seconds gauge",
+        f"tailscale_metrics_timestamp_seconds{labels} {int(time.time())}",
+    ]
+    # The temporary name ends in .tmp, outside node_exporter's *.prom pattern.
+    fd, tmp = tempfile.mkstemp(dir=TEXTFILE_DIR, prefix=".", suffix=".tmp")
+    with os.fdopen(fd, "w") as handle:
+        handle.write("\n".join(lines) + "\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, OUTPUT)
+
+
+if __name__ == "__main__":
+    main()
