@@ -21,7 +21,6 @@ spec:
           - kube-system
           # Not enforced yet. Each namespace leaves this list once its
           # allowlist is enforced.
-          - adguard
           - argocd
           - monitoring
   enableDefaultDeny:
