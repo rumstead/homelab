@@ -30,7 +30,7 @@ spec:
               )
             )
             unless on (source, destination)
-            hubble_flows_to_world_total{source="golf-etl-poll", destination="play.googleapis.com"}
+            present_over_time(hubble_flows_to_world_total{source="golf-etl-poll", destination="play.googleapis.com"}[10m])
           labels:
             severity: warning
             alert_class: egress
@@ -55,7 +55,7 @@ spec:
               )
             )
             unless on (source, destination)
-            hubble_flows_to_world_total{source="golf-etl-poll", destination="play.googleapis.com"}
+            present_over_time(hubble_flows_to_world_total{source="golf-etl-poll", destination="play.googleapis.com"}[10m])
           labels:
             severity: warning
             alert_class: egress
