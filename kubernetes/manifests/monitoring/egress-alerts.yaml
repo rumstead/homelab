@@ -15,16 +15,22 @@ spec:
         # renamed series after a Cilium agent restart do not look new. Trivy scan
         # jobs need only the Trivy server, and their version checks to
         # check.trivy.dev are blocked on purpose, so no scan job world flow
-        # alerts. The flow is not always labelled with the hostname.
+        # alerts. The flow is not always labelled with the hostname. MediaPipe's
+        # usage logging from golf-etl-poll to play.googleapis.com is blocked on
+        # purpose too.
         - alert: EgressWouldBeDropped
           expr: |
-            (sum by (source_namespace, source, destination, port) (increase(hubble_flows_to_world_total{verdict="AUDIT", source!~"scan-vulnerabilityreport.*"}[10m])) > 0)
-            or
             (
-              sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="AUDIT", source!~"scan-vulnerabilityreport.*"}) > 0
-              unless on (source_namespace, source, destination, port)
-              sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="AUDIT"} offset 10m)
+              (sum by (source_namespace, source, destination, port) (increase(hubble_flows_to_world_total{verdict="AUDIT", source!~"scan-vulnerabilityreport.*"}[10m])) > 0)
+              or
+              (
+                sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="AUDIT", source!~"scan-vulnerabilityreport.*"}) > 0
+                unless on (source_namespace, source, destination, port)
+                sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="AUDIT"} offset 10m)
+              )
             )
+            unless on (source, destination)
+            hubble_flows_to_world_total{source="golf-etl-poll", destination="play.googleapis.com"}
           labels:
             severity: warning
             alert_class: egress
@@ -39,13 +45,17 @@ spec:
 
         - alert: EgressDropped
           expr: |
-            (sum by (source_namespace, source, destination, port) (increase(hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*"}[10m])) > 0)
-            or
             (
-              sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*"}) > 0
-              unless on (source_namespace, source, destination, port)
-              sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED"} offset 10m)
+              (sum by (source_namespace, source, destination, port) (increase(hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*"}[10m])) > 0)
+              or
+              (
+                sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*"}) > 0
+                unless on (source_namespace, source, destination, port)
+                sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED"} offset 10m)
+              )
             )
+            unless on (source, destination)
+            hubble_flows_to_world_total{source="golf-etl-poll", destination="play.googleapis.com"}
           labels:
             severity: warning
             alert_class: egress
