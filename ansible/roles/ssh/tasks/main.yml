@@ -23,10 +23,18 @@
   ansible.builtin.command: sshd -t
   changed_when: false
   check_mode: false
+  # base has not really installed openssh-server in a check run on a fresh host.
+  ignore_errors: "{{ ansible_check_mode }}"
 
 # Lynis checks the sshd config only while an sshd process is running.
 - name: Run sshd from boot instead of on first connection
   block:
+    # Enabled first so a run cut short after the socket stops still has sshd at boot.
+    - name: Enable sshd as a service
+      ansible.builtin.systemd_service:
+        name: ssh.service
+        enabled: true
+
     - name: Turn off socket activation for sshd
       ansible.builtin.systemd_service:
         name: ssh.socket
@@ -47,4 +55,4 @@
 
     - name: Fail after putting socket activation back
       ansible.builtin.fail:
-        msg: ssh.service did not start, so ssh.socket is listening on port 22 again.
+        msg: "{{ ansible_failed_task.name }} failed, so ssh.socket is listening on port 22 again."
