@@ -31,8 +31,8 @@
 - [x] 5.3 Turn audit mode off and confirm `PolicyAuditMode: Disabled` on both agents; prove each drop rule from the canary with a deliberate `curl` to an internet host, one to a LAN address, and a cross-namespace connection, each with a quiet negative; delete the canary
 - [x] 5.4 Test the break-glass once: deny, recover, deny on an existing pod on each node with fresh connections, through an Argo CD sync, from crete's kubeconfig; record the time to recovery (2026-11-30: about 3.4s on each node, including `kubectl exec`; an Argo CD refresh left it in place)
 - [x] 5.5 Enforce the remaining namespaces a day apart: external-dns and garmin, lifting-data and mealie, golf-etl and trivy-system, then tailscale, adguard and argocd alone; after each, restart its workloads and exercise them
-- [ ] 5.6 Run the local alert-path check (all scrape targets up, Prometheus reaches Alertmanager, a test alert emails), enforce `monitoring`, and run the check again
-- [ ] 5.7 All Argo CD apps Synced and Healthy, a golf-etl session processes, Tailscale ingresses load from the phone, AdGuard refreshes its filters after a restart
+- [x] 5.6 Run the local alert-path check (all scrape targets up, Prometheus reaches Alertmanager, a test alert emails), enforce `monitoring`, and run the check again
+- [x] 5.7 All Argo CD apps Synced and Healthy, a golf-etl session processes, Tailscale ingresses load from the phone, AdGuard refreshes its filters after a restart
 
 ## 6. Host traffic detection
 - [x] 6.1 Add the `host_ids` role: Suricata on `eno2` in IDS mode, daily validated `suricata-update` with loaded-rules check, EVE logging with logrotate and restricted permissions, the metrics script with a rotation-safe cursor, the first-seen-name job, and the local test rule
@@ -48,7 +48,7 @@
 - [x] 7.2 Add the "Homelab weekly" dashboard ConfigMap with this-week and last-week panels for crete, the cluster, security and the watchers
 - [x] 7.3 Store the Gmail account and app password Alertmanager uses as a SOPS-encrypted Secret in `monitoring`
 - [x] 7.4 Add the reminder CronJob and its script ConfigMap, and its spec in the `monitoring` egress policy (Prometheus and `smtp.gmail.com:587` only); confirm it mounts only its own Secret
-- [ ] 7.5 Run it once by hand: the email arrives with every headline figure (or marked incomplete), Alertmanager's delivery status and scrape health, and a working dashboard link from the phone
+- [x] 7.5 Run it once by hand: the email arrives with every headline figure (or marked incomplete), Alertmanager's delivery status and scrape health, and a working dashboard link from the phone
 
 ## 8. Wrap up
 - [ ] 8.1 Update README.md and AGENTS.md: where the allowlists live, how to add a destination, the exempt list, the break-glass, scanning and acceptances, Suricata, the AdGuard list
