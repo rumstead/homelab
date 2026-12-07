@@ -11,7 +11,7 @@ node_exporter_version: 1.13.1
 # renovate: datasource=github-releases depName=ncabatoff/process-exporter extractVersion=^v(?<version>.+)$
 process_exporter_version: 0.8.7
 # renovate: datasource=github-releases depName=aquasecurity/trivy extractVersion=^v(?<version>.+)$
-trivy_version: 0.76.2
+trivy_version: 0.77.0
 # renovate: datasource=github-releases depName=getsops/sops extractVersion=^v(?<version>.+)$
 sops_version: 3.13.3
 # renovate: datasource=github-releases depName=FiloSottile/age extractVersion=^v(?<version>.+)$
