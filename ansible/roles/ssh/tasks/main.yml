@@ -18,3 +18,33 @@
     group: root
     mode: "0644"
   notify: Reload sshd
+
+- name: Check the sshd config
+  ansible.builtin.command: sshd -t
+  changed_when: false
+  check_mode: false
+
+# Lynis checks the sshd config only while an sshd process is running.
+- name: Run sshd from boot instead of on first connection
+  block:
+    - name: Turn off socket activation for sshd
+      ansible.builtin.systemd_service:
+        name: ssh.socket
+        enabled: false
+        state: stopped
+
+    - name: Start sshd as a service
+      ansible.builtin.systemd_service:
+        name: ssh.service
+        enabled: true
+        state: started
+  rescue:
+    - name: Put socket activation back so port 22 keeps listening
+      ansible.builtin.systemd_service:
+        name: ssh.socket
+        enabled: true
+        state: started
+
+    - name: Fail after putting socket activation back
+      ansible.builtin.fail:
+        msg: ssh.service did not start, so ssh.socket is listening on port 22 again.
