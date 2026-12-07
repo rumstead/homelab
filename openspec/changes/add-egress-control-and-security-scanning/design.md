@@ -124,7 +124,7 @@ Set `analytics.reporting_enabled: false`, `analytics.check_for_updates: false`, 
   - It also exports `host_trivy_vulnerabilities{severity,fixable,binary}` and keeps a local per-binary report (binary, installed version, CVE, fixed version) in `/var/lib/host-scanning/`. A fixed module version does not always mean upstream has shipped a new binary, so the report says which.
 - **Lynis:**
   - A weekly timer runs a full `lynis audit system`.
-  - The script parses `/var/log/lynis-report.dat` and compares the run's warning IDs, with their text, against the previous completed run. The first valid run is the baseline and sends nothing.
+  - The script writes its report and log to `/var/lib/host-scanning`, parses the report and compares the run's warning IDs, with their text, against the previous completed run. The first valid run is the baseline and sends nothing.
   - It exports `host_lynis_hardening_index`, `host_lynis_warnings` and a counter `host_lynis_new_warnings_total`, and writes the new warnings to `/var/lib/host-scanning/lynis-new-warnings.txt`.
   - It notes a Lynis version change, since that can add warnings.
 - **Update health:**
