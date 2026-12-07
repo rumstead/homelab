@@ -19,9 +19,6 @@ spec:
         operator: NotIn
         values:
           - kube-system
-          # Not enforced yet. Each namespace leaves this list once its
-          # allowlist is enforced.
-          - monitoring
   enableDefaultDeny:
     egress: true
     ingress: false

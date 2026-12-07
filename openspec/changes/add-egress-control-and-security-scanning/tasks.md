@@ -30,7 +30,7 @@
 - [x] 5.2 Add the policy-drop PrometheusRules while audit mode is still on, and a throwaway canary namespace (not exempt) with one pod
 - [x] 5.3 Turn audit mode off and confirm `PolicyAuditMode: Disabled` on both agents; prove each drop rule from the canary with a deliberate `curl` to an internet host, one to a LAN address, and a cross-namespace connection, each with a quiet negative; delete the canary
 - [x] 5.4 Test the break-glass once: deny, recover, deny on an existing pod on each node with fresh connections, through an Argo CD sync, from crete's kubeconfig; record the time to recovery (2026-11-30: about 3.4s on each node, including `kubectl exec`; an Argo CD refresh left it in place)
-- [ ] 5.5 Enforce the remaining namespaces a day apart: external-dns and garmin, lifting-data and mealie, golf-etl and trivy-system, then tailscale, adguard and argocd alone; after each, restart its workloads and exercise them
+- [x] 5.5 Enforce the remaining namespaces a day apart: external-dns and garmin, lifting-data and mealie, golf-etl and trivy-system, then tailscale, adguard and argocd alone; after each, restart its workloads and exercise them
 - [ ] 5.6 Run the local alert-path check (all scrape targets up, Prometheus reaches Alertmanager, a test alert emails), enforce `monitoring`, and run the check again
 - [ ] 5.7 All Argo CD apps Synced and Healthy, a golf-etl session processes, Tailscale ingresses load from the phone, AdGuard refreshes its filters after a restart
 
