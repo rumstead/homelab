@@ -15,6 +15,8 @@ from textfile_metrics import STATE_DIR, Metrics, _atomic_write, run_scanner, tes
 
 SCANNER = "host_lynis"
 REPORT = os.path.join(STATE_DIR, f"lynis-report{test_suffix()}.dat")
+# Ubuntu's daily lynis.timer overwrites /var/log/lynis.log.
+LOG = os.path.join(STATE_DIR, f"lynis{test_suffix()}.log")
 
 
 def parse_report(path):
@@ -39,7 +41,7 @@ def collect(metrics: Metrics, state):
     except FileNotFoundError:
         pass
     subprocess.run(
-        ["lynis", "audit", "system", "--quiet", "--no-colors", "--report-file", REPORT, "--logfile", "/var/log/lynis.log"],
+        ["lynis", "audit", "system", "--quiet", "--no-colors", "--report-file", REPORT, "--logfile", LOG],
         check=True,
         timeout=3600,
     )
