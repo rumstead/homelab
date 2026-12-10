@@ -69,16 +69,16 @@ spec:
                 - id: private-key
                   paths:
                     - "opt/mealie/lib/python3*/site-packages/slapdtest/certs/*.key"
-                  expired_at: 2027-03-10
+                  expired_at: "2027-03-10T00:00:00Z"
                 - id: jwt-token
                   paths:
                     - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/*"
                     - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/__pycache__/*"
-                  expired_at: 2027-03-10
+                  expired_at: "2027-03-10T00:00:00Z"
                 - id: aws-access-key-id
                   paths:
                     - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/shahid.py"
-                  expired_at: 2027-03-10
+                  expired_at: "2027-03-10T00:00:00Z"
             storageSize: "2Gi"
             resources:
               requests:
