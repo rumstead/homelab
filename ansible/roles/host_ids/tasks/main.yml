@@ -178,6 +178,7 @@
     host_ids_script_config:
       bridge: "{{ bridge_name }}"
       email_categories: "{{ host_ids_email_categories }}"
+      quiet_signatures: "{{ host_ids_quiet_signatures | map('string') | list }}"
       max_signatures: "{{ host_ids_max_signatures }}"
       min_rules: "{{ host_ids_min_rules }}"
       loaded_tolerance: "{{ host_ids_loaded_tolerance }}"

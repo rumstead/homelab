@@ -55,7 +55,9 @@ def new_lines(state):
     return lines + current_lines
 
 
-def notifies(priority, category, config):
+def notifies(sid, priority, category, config):
+    if sid in config.get("quiet_signatures", []):
+        return False
     return priority == 1 or (priority == 2 and category in config["email_categories"])
 
 
@@ -64,7 +66,9 @@ def count_alert(alerts, alert, config):
     priority = int(alert.get("severity", 3))
     category = alert.get("category", "")
     key = "|".join([sid, str(priority), category])
-    if key not in alerts and len({k.split("|")[0] for k in alerts} - {"other"}) >= config["max_signatures"]:
+    # Quiet signatures keep their own key, so the "other" bucket never emails for them.
+    quiet = sid in config.get("quiet_signatures", [])
+    if not quiet and key not in alerts and len({k.split("|")[0] for k in alerts} - {"other"}) >= config["max_signatures"]:
         key = "|".join(["other", str(priority), category])
     alerts[key] = alerts.get(key, 0) + 1
 
@@ -113,7 +117,7 @@ def collect(metrics: Metrics, state):
             signature_id=sid,
             priority=priority,
             category=category,
-            notify=str(notifies(int(priority), category, config)).lower(),
+            notify=str(notifies(sid, int(priority), category, config)).lower(),
         )
     metrics.add(
         "host_ids_eve_lost_cursors_total",

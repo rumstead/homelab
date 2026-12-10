@@ -37,6 +37,17 @@ host_ids_email_categories:
 host_ids_max_signatures: 200
 # Signature IDs that proved noisy. Suppressed alerts are neither logged nor counted.
 host_ids_suppressed_signatures: []
+# Signature IDs that are counted for the dashboard but never email.
+host_ids_quiet_signatures:
+  - 2026888  # DNS query for a .icu domain
+  - 2026889  # .icu domain in TLS SNI
+  - 2027757  # DNS query for a .to domain
+  - 2027758  # DNS query for a .cc domain
+  - 2027863  # DNS query for a .biz domain
+  - 2027867  # DNS query for a .life domain
+  - 2027868  # DNS query for a .work domain
+  - 2029340  # TLS handshake failure (iCloud Private Relay through the exit node)
+  - 2038646  # notion.so in TLS SNI
 
 # Local test rule: alerts on a request carrying this string, e.g.
 #   curl http://192.168.1.1/homelab-ids-test-7f3a9c2e
