@@ -55,7 +55,9 @@ def new_lines(state):
     return lines + current_lines
 
 
-def notifies(priority, category, config):
+def notifies(sid, priority, category, config):
+    if sid in config.get("quiet_signatures", []):
+        return False
     return priority == 1 or (priority == 2 and category in config["email_categories"])
 
 
@@ -113,7 +115,7 @@ def collect(metrics: Metrics, state):
             signature_id=sid,
             priority=priority,
             category=category,
-            notify=str(notifies(int(priority), category, config)).lower(),
+            notify=str(notifies(sid, int(priority), category, config)).lower(),
         )
     metrics.add(
         "host_ids_eve_lost_cursors_total",
