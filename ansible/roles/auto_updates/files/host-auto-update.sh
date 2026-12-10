@@ -1,8 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Unattended: never prompt. A changed config file keeps the local version and
-# the packaged one is left next to it as *.dpkg-dist.
+# Unattended: never prompt; a changed config file keeps the local version.
 export DEBIAN_FRONTEND=noninteractive
 DPKG_OPTS=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 
