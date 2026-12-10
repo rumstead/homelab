@@ -59,6 +59,26 @@ spec:
             # A rootfs scan runs inside the scanned container and would also
             # report the Trivy binary the scan job copies into this directory.
             skipDirs: /var/trivyoperator
+            # Accepted findings: each scoped to the files it was found in, with
+            # an expiry after which it reports again.
+            ignoreFileName: .trivyignore.yaml
+            ignoreFile:
+              secrets:
+                # Mealie bundles python-ldap's test certificates and yt-dlp's
+                # public site API keys and tokens; none are secrets of ours.
+                - id: private-key
+                  paths:
+                    - "opt/mealie/lib/python3*/site-packages/slapdtest/certs/*.key"
+                  expired_at: "2027-03-10T00:00:00Z"
+                - id: jwt-token
+                  paths:
+                    - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/*"
+                    - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/__pycache__/*"
+                  expired_at: "2027-03-10T00:00:00Z"
+                - id: aws-access-key-id
+                  paths:
+                    - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/shahid.py"
+                  expired_at: "2027-03-10T00:00:00Z"
             storageSize: "2Gi"
             resources:
               requests:
