@@ -65,3 +65,7 @@ base_clis:
     url: "https://github.com/cilium/hubble/releases/download/v{{ hubble_version }}/hubble-linux-amd64.tar.gz"
     checksum: "sha256:https://github.com/cilium/hubble/releases/download/v{{ hubble_version }}/hubble-linux-amd64.tar.gz.sha256sum"
     binaries: [hubble]
+# Short image names podman resolves without a registry prefix; any other short
+# name is still refused.
+base_podman_shortname_aliases:
+  grafana/mcp-grafana: docker.io/grafana/mcp-grafana
