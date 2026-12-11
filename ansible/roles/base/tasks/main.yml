@@ -125,8 +125,8 @@
     mode: "0440"
     validate: visudo -cf %s
 
-# The Grafana MCP plugin runs `docker run grafana/mcp-grafana`, and docker is
-# podman here.
+# The Grafana MCP plugin runs `docker run grafana/mcp-grafana`; podman-docker
+# provides `docker`.
 - name: Map short podman image names to their registries
   ansible.builtin.copy:
     dest: /etc/containers/registries.conf.d/50-homelab-aliases.conf
