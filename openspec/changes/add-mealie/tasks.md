@@ -13,7 +13,7 @@
 - [x] 2.7 Server-side dry run of every manifest and yamllint
 
 ## 3. Rollout
-- [ ] 3.1 Argo CD `mealie` is Synced and Healthy and the pod is Ready on the read-only root filesystem
-- [ ] 3.2 `https://mealie.tailb4b203.ts.net` loads from a tailnet device
+- [x] 3.1 Argo CD `mealie` is Synced and Healthy and the pod is Ready on the read-only root filesystem
+- [x] 3.2 `https://mealie.tailb4b203.ts.net` loads from a tailnet device
 - [ ] 3.3 The owner logs in with the default admin and changes its email and password immediately, then creates his wife's user
-- [ ] 3.4 A pasted recipe URL imports; Hubble shows no dropped egress from `mealie` other than non-80/443 attempts
+- [x] 3.4 A pasted recipe URL imports; Hubble shows no dropped egress from `mealie` other than non-80/443 attempts

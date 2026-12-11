@@ -15,9 +15,9 @@
 - [x] 2.10 Server-side dry run of every non-SOPS manifest and yamllint
 
 ## 3. Rollout
-- [ ] 3.1 Argo CD `garmin` is Synced and Healthy; InfluxDB is Ready and Grafana lists the `Garmin-InfluxDB` data source
+- [x] 3.1 Argo CD `garmin` is Synced and Healthy; InfluxDB is Ready and Grafana lists the `Garmin-InfluxDB` data source
 - [x] 3.2 The owner creates a separate Garmin login and commits `garmin-tokens-seed.sops.yaml` (design.md, Migration Plan)
 - [x] 3.3 Add the seed to `ksops-generator.yaml` and set the fetcher to `replicas: 1`
-- [ ] 3.4 The fetcher logs a stored-token login and the Garmin Stats dashboard shows data
+- [x] 3.4 The fetcher logs a stored-token login and the Garmin Stats dashboard shows data
 - [ ] 3.5 After the fetcher's first token refresh (about a day), the fetcher and the host's garmin MCP both still work
-- [ ] 3.6 Hubble shows no dropped egress from `garmin` and none from Grafana to InfluxDB
+- [x] 3.6 Hubble shows no dropped egress from `garmin` and none from Grafana to InfluxDB
