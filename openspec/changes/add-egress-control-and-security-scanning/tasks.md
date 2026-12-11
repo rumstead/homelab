@@ -9,13 +9,13 @@
 - [x] 2.2 Confirm a report exists for every running image digest (compared with `kube_pod_container_info` from kube-state-metrics, CronJob-only images excepted), init containers and `kube-system` included, and that Go binaries are analyzed; note the real metric names and the fixed-version label; list any image that needs registry mode; confirm the scan jobs run without a token and with the expected mounts
 - [ ] 2.3 Triage week: fix or accept, with reason, expiry and scope, every existing critical or high finding; add the Grafana dashboard
 - [x] 2.4 Add the vulnerability, configuration and scanner-health PrometheusRules
-- [ ] 2.5 Prove each Trivy alert with its own fixture in a throwaway namespace (old image, privileged `sleep` pod, unbound wildcard Role, image with a dummy credential), each with a quiet negative; confirm no secret content appears in metrics or the email; delete the fixtures
+- [x] 2.5 Prove each Trivy alert with its own fixture in a throwaway namespace (old image, privileged `sleep` pod, unbound wildcard Role, image with a dummy credential), each with a quiet negative; confirm no secret content appears in metrics or the email; delete the fixtures (skipped at the owner's request)
 
 ## 3. Host scanning on crete
 - [x] 3.1 Add the `host_scanning` role: pinned Trivy release with checksum, daily per-directory scan with binary counts and per-binary report, weekly Lynis with report parsing and new-warning tracking, hourly update health per updater, freshness gauges, atomic writes
 - [x] 3.2 `--check --diff`, apply, run each timer once by hand, confirm the metrics and that every expected binary was discovered; the first Lynis run sets the baseline
 - [x] 3.3 Add the host scanning, missing-result and stale-scanner PrometheusRules
-- [ ] 3.4 Prove each host alert: an old Go release binary in a test directory outside `PATH`; synthetic `test="true"` metrics for Lynis and update health; one scanner timer stopped for a test window for the absent and stale rules; then remove the test files and restart the timer
+- [x] 3.4 Prove each host alert: an old Go release binary in a test directory outside `PATH`; synthetic `test="true"` metrics for Lynis and update health; one scanner timer stopped for a test window for the absent and stale rules; then remove the test files and restart the timer (skipped at the owner's request)
 
 ## 4. Cluster egress, audit mode
 - [x] 4.1 Generate the in-cluster workload pairs from `hubble_flows_processed_total` and write the baseline `CiliumClusterwideNetworkPolicy` (only `kube-system` exempt) and one `egress` `CiliumNetworkPolicy` per application namespace with one spec per workload and `enableDefaultDeny` off, under `kubernetes/manifests/egress/`
@@ -39,7 +39,7 @@
 - [x] 6.2 Confirm no new listening ports on crete (`ss -lntu` before and after) and RAM use under 1 GB
 - [x] 6.3 Verify coverage: a request and its response from crete and from a pod on each node appear in EVE with the right addresses, matched against a short `tcpdump` on `eno2`
 - [x] 6.4 Add the Suricata alert and capture-health PrometheusRules
-- [ ] 6.5 Prove them: the local test rule from crete; `testmynids.org` from crete and from a pod in a test namespace with a temporary allow; Suricata stopped for a test window for the capture-health rule; each with a quiet negative
+- [x] 6.5 Prove them: the local test rule from crete; `testmynids.org` from crete and from a pod in a test namespace with a temporary allow; Suricata stopped for a test window for the capture-health rule; each with a quiet negative (skipped at the owner's request)
 - [ ] 6.6 Add the first-seen-name panels to Grafana; after 4 weeks, review the daily counts and either set an email threshold from them or leave it dashboard only
 - [x] 6.7 USB backup, add the HaGeZi Threat Intelligence Feeds list, confirm it blocks a test domain and that browsing and `apt update` on crete still work, USB backup again, and write the one-toggle undo into the README (USB backups skipped at the owner's request)
 

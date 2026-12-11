@@ -1,4 +1,9 @@
-## ADDED Requirements
+# mealie Specification
+
+## Purpose
+Runs Mealie for the household's recipes, meal plans and shopping lists, reachable only on the tailnet.
+
+## Requirements
 
 ### Requirement: Mealie Service
 The cluster SHALL run Mealie from a pinned version tag as an Argo CD managed Deployment of one replica with the `Recreate` strategy in the `mealie` namespace, storing its SQLite database and recipe data on a local-path PersistentVolumeClaim.
@@ -29,15 +34,15 @@ The repository SHALL NOT contain any Mealie password. The initial admin SHALL be
 - **WHEN** the Mealie manifests are committed
 - **THEN** they SHALL contain no password, token or API key
 
-### Requirement: Mealie Integrations Off
-Mealie SHALL run without SMTP and without any OpenAI or other LLM integration.
+### Requirement: Mealie Integrations
+Mealie SHALL run without SMTP. Its AI provider SHALL be configured only in Mealie's group settings, so no AI endpoint or key is in the repository or the Deployment.
 
 #### Scenario: Environment
 - **WHEN** the Deployment is rendered
 - **THEN** it SHALL set no `SMTP_*` or `OPENAI_*` variable
 
 ### Requirement: Mealie Egress
-The Mealie pod SHALL have egress only to any destination on TCP 80 and 443, for recipe import, and to cluster DNS. The Tailscale ingress proxies SHALL be allowed to reach the Mealie pod on TCP 9000.
+The Mealie pod SHALL have egress only to destinations outside the cluster (Cilium `world`) on TCP 80 and 443, for recipe import, and to cluster DNS. The Tailscale ingress proxies SHALL be allowed to reach the Mealie pod on TCP 9000.
 
 #### Scenario: Recipe import
 - **WHEN** a user imports a recipe from a public URL
