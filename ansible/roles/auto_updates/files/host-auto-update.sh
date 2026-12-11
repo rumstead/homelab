@@ -8,7 +8,7 @@ DPKG_OPTS=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
 echo "=== $(date) : apt update/upgrade ==="
 dpkg --force-confdef --force-confold --configure -a
 apt-get update
-# --with-new-pkgs installs new dependencies an upgrade needs; nothing is removed.
+# --with-new-pkgs installs new packages an upgrade pulls in; nothing is removed.
 apt-get "${DPKG_OPTS[@]}" upgrade --with-new-pkgs -y
 apt-get "${DPKG_OPTS[@]}" autoremove -y
 
