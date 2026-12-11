@@ -37,7 +37,7 @@ Mealie SHALL run without SMTP. Its AI provider SHALL be configured only in Meali
 - **THEN** it SHALL set no `SMTP_*` or `OPENAI_*` variable
 
 ### Requirement: Mealie Egress
-The Mealie pod SHALL have egress only to any destination on TCP 80 and 443, for recipe import, and to cluster DNS. The Tailscale ingress proxies SHALL be allowed to reach the Mealie pod on TCP 9000.
+The Mealie pod SHALL have egress only to destinations outside the cluster (Cilium `world`) on TCP 80 and 443, for recipe import, and to cluster DNS. The Tailscale ingress proxies SHALL be allowed to reach the Mealie pod on TCP 9000.
 
 #### Scenario: Recipe import
 - **WHEN** a user imports a recipe from a public URL
