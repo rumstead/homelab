@@ -19,7 +19,7 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 # Agent Operating Reference
 
-Last updated: 2026-11-26
+Last updated: 2026-12-11
 
 Use this file as the operational context for repository changes.
 
@@ -50,7 +50,7 @@ Use this file as the operational context for repository changes.
 Run every playbook from the repo root (`ansible.cfg` lives there). Each role is idempotent and tagged with its name; `--check --diff` previews a role against the live host.
 
 - Host, VMs and cluster bootstrap: [ansible/site.yml](ansible/site.yml)
-  - Host roles: `base` (apt repos, packages, snaps, cluster CLIs), `ubuntu_pro` (attaches with the token in `ansible/secrets.sops.yaml`, enables ESM and Livepatch), `ssh` (key-only logins, no root, sshd running from boot), `crash_recovery` (kdump, the chipset watchdog on AMD or Intel, lockup panics, AMD reset-reason logging), `exporters`, `tailscale_exit_node` (Tailscale from the official apt repo, persistent IPv4/IPv6 forwarding, advertises crete as an exit node once the owner has logged in with `sudo tailscale up --advertise-exit-node` and approved it in the admin console; no auth key, no firewall), `auto_updates` (daily apt and snap updates, Sunday 09:00 UTC reboot when an update needs one), `desktop`, `network` (`br0` netplan, never applied live), `libvirt` (libvirt-guests, persistent disks, Talos VMs created only when missing)
+  - Host roles: `base` (apt repos, packages, snaps, cluster CLIs), `ubuntu_pro` (attaches with the token in `ansible/secrets.sops.yaml`, enables ESM and Livepatch), `ssh` (key-only logins, no root, sshd running from boot), `crash_recovery` (kdump, the chipset watchdog on AMD or Intel, lockup panics, AMD reset-reason logging), `exporters`, `tailscale_exit_node` (Tailscale from the official apt repo, persistent IPv4/IPv6 forwarding, advertises crete as an exit node once the owner has logged in with `sudo tailscale up --advertise-exit-node` and approved it in the admin console; no auth key, no firewall; a minutely timer exports crete's tailnet state for `TailscaleHostOffline`), `auto_updates` (daily non-interactive apt and snap updates that keep locally changed config files, Sunday 09:00 UTC reboot when an update needs one), `host_scanning` (daily Trivy over local binaries, weekly Lynis, hourly update health), `host_ids` (Suricata on the host NIC in IDS mode, rule updates, first-seen names), `desktop`, `network` (`br0` netplan, never applied live), `libvirt` (libvirt-guests, persistent disks, Talos VMs created only when missing)
   - Cluster roles: `talos_config` (generates machine configs from the secrets bundle, fails on drift unless `-e talos_config_apply=true`), `cluster_bootstrap` (tag `cluster`), `apps_bootstrap` (tag `apps`: Cilium and Argo CD on a fresh cluster)
 - Talos/Kubernetes in-place upgrade: [ansible/upgrade.yml](ansible/upgrade.yml) (`-e plan_only=true` previews)
 - Pinned versions, IPs, MACs and VM sizes: [ansible/group_vars/all.yml](ansible/group_vars/all.yml)
@@ -109,8 +109,11 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 - `local-path-provisioner`
 - `external-dns`
 - `adguard-home`
+- `egress` (egress allowlists; see [kubernetes/manifests/egress](kubernetes/manifests/egress))
+- `trivy-operator`
 - `kube-prometheus-stack`
 - `golf-etl`
+- `lifting-data`
 - `garmin` (Garmin health data in InfluxDB, shown in Grafana; see [kubernetes/manifests/garmin](kubernetes/manifests/garmin))
 - `mealie` (recipes, meal plans and shopping lists on SQLite, tailnet only; see [kubernetes/manifests/mealie](kubernetes/manifests/mealie))
 - `tailscale-operator`
@@ -172,22 +175,32 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 - Egress dashboard: [kubernetes/manifests/monitoring/dashboard-egress.yaml](kubernetes/manifests/monitoring/dashboard-egress.yaml)
 - CLI: `hubble observe` (port-forward relay with `kubectl -n kube-system port-forward svc/hubble-relay 4245:80`)
 
+## Egress control
+
+- Baseline default deny for every namespace except `kube-system` (DNS to kube-dns allowed): [kubernetes/manifests/egress/baseline.yaml](kubernetes/manifests/egress/baseline.yaml). Each namespace's allows: `egress-<namespace>.yaml` in the same directory, one spec per workload.
+- Add a destination to the workload's spec there; `toCIDR` where the client resolves names itself. A new namespace needs its own file before its pods can reach anything but DNS.
+- Break-glass: `cilium-dbg config PolicyAuditMode=Enabled` in each Cilium agent (forwards would-be drops, logged to `/var/run/cilium/hubble/audit.log`), fix in git, then `PolicyAuditMode=Disabled`.
+- Alerts: [kubernetes/manifests/monitoring/egress-alerts.yaml](kubernetes/manifests/monitoring/egress-alerts.yaml) (Trivy scan jobs and golf-etl's MediaPipe telemetry are excluded on purpose).
+
 ## Monitoring and DNS workloads
 
 - AdGuard Home manifest: [kubernetes/manifests/adguard-home/adguard-home.yaml](kubernetes/manifests/adguard-home/adguard-home.yaml)
-  - Image: `adguard/adguardhome:v0.107.79`
+  - Image: `adguard/adguardhome:v0.107.80`
+  - Blocklists include HaGeZi's Threat Intelligence Feeds; the rate limit is off (set in AdGuard, not in git) because the router forwards the whole LAN as one client
   - DNS LoadBalancer requested IP: `192.168.1.246`
 - AdGuard exporter manifest: [kubernetes/manifests/adguard-home/adguard-exporter.yaml](kubernetes/manifests/adguard-home/adguard-exporter.yaml)
-  - Image: `ghcr.io/henrywhitaker3/adguard-exporter:v1.2.1`
+  - Image: `ghcr.io/henrywhitaker3/adguard-exporter:v1.2.3`
   - Metrics port: `9618`
 - Monitoring stack values: [kubernetes/argocd-apps/monitoring/kube-prometheus-stack-app.yaml](kubernetes/argocd-apps/monitoring/kube-prometheus-stack-app.yaml)
-  - Chart: `91.8.2`
-  - Prometheus retention: `7d` (time) / `9GB` (size)
+  - Chart: `91.9.0`
+  - Prometheus retention: `15d` (time) / `9GB` (size)
   - Prometheus WAL compression: enabled
   - Prometheus PVC: `10Gi`
   - Grafana persistence: `1Gi`
   - AlertManager: emails warning and critical alerts through Gmail; full config is the SOPS secret [kubernetes/manifests/monitoring/sops/alertmanager-config.sops.yaml](kubernetes/manifests/monitoring/sops/alertmanager-config.sops.yaml)
   - Storage alerts: [kubernetes/manifests/monitoring/prometheus-alerts.yaml](kubernetes/manifests/monitoring/prometheus-alerts.yaml)
+  - Scanning and detection alerts: `trivy-alerts.yaml`, `host-scanning-alerts.yaml`, `host-ids-alerts.yaml`, `host-tailscale-alerts.yaml` in [kubernetes/manifests/monitoring](kubernetes/manifests/monitoring)
+  - Weekly reminder: a Monday email from the `weekly-reminder` CronJob; its absence means the alert path is down
   - Prometheus cleanup: [scripts/cleanup-prometheus.sh](scripts/cleanup-prometheus.sh)
   - Host scrape targets:
     - `192.168.1.234:9100`

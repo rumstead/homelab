@@ -2,7 +2,7 @@
 
 Kubernetes homelab on an Ubuntu mini PC using Talos Linux VMs, Argo CD GitOps, Cilium networking, Gateway API ingress, cert-manager PKI, AdGuard DNS, and Prometheus/Grafana monitoring.
 
-Last updated: 2026-11-26
+Last updated: 2026-12-11
 
 ## Overview
 
@@ -22,6 +22,7 @@ Last updated: 2026-11-26
 - cert-manager CA and service certificates
 - DNS stack (AdGuard Home + external-dns)
 - Monitoring stack (kube-prometheus-stack + dashboards + service monitors)
+- Egress allowlists, image and host scanning, and intrusion detection on crete
 
 ## Core platform components
 
@@ -76,6 +77,26 @@ Gateway configuration: [kubernetes/manifests/gateway/homelab-gateway.yaml](kuber
 8. The `tailscale_exit_node` role installs Tailscale and enables IP forwarding, but crete joins the tailnet once by hand: run `sudo tailscale up --advertise-exit-node`, approve the exit node for crete in the Tailscale admin console, then run the playbook again (or `--tags tailscale_exit_node`) so the role confirms it is advertised.
 
 `ansible-playbook ansible/site.yml --tags <role> --check --diff` previews one role. Each role is tagged with its name; the cluster roles are `talos_config`, `cluster` and `apps`.
+
+## Security and egress
+
+**Egress allowlists** live in [kubernetes/manifests/egress](kubernetes/manifests/egress). [baseline.yaml](kubernetes/manifests/egress/baseline.yaml) denies egress for every pod outside `kube-system` except DNS to kube-dns; each `egress-<namespace>.yaml` adds that namespace's allows, one spec per workload. A new namespace is denied until its file exists.
+
+- To allow a destination, add it to the workload's spec in `egress-<namespace>.yaml`: `toFQDNs` for names, `toCIDR` when the client resolves the name itself (AdGuard's upstreams, Tailscale's control plane). `EgressDropped` emails the blocked workload, destination and port.
+- Break-glass, from crete: run `kubectl -n kube-system exec <cilium pod> -c cilium-agent -- cilium-dbg config PolicyAuditMode=Enabled` for each Cilium pod. Blocked traffic flows within seconds and is logged to `/var/run/cilium/hubble/audit.log`. Fix the allowlist in git, then set `PolicyAuditMode=Disabled` (an agent restart also resets it).
+- Blocked on purpose and kept out of the drop alerts: Trivy scan jobs' version check, and golf-etl's MediaPipe telemetry to `play.googleapis.com` ([egress-alerts.yaml](kubernetes/manifests/monitoring/egress-alerts.yaml)).
+
+**Image scanning:** the Trivy Operator (`trivy-operator` app) scans the images of running workloads (not images used only by CronJobs), their configuration and RBAC. Fixable critical and high findings in `ghcr.io/rumstead/*` images email; third-party images arrive as a weekly digest; secrets found in any image email. Accepted findings go in `trivy.ignoreFile` in [trivy-operator-app.yaml](kubernetes/argocd-apps/trivy-operator/trivy-operator-app.yaml), each scoped to rule ID and path, with `expired_at` as a full timestamp (`2027-03-10T00:00:00Z`): a date-only value makes every scan job fail.
+
+**Host scanning on crete** (`host_scanning` role): daily Trivy over the binaries in `/usr/local/bin`, `~/.local/bin` and `~/go/bin` (accepted findings, with expiries, in the role defaults), a weekly Lynis audit, and hourly update health.
+
+**Intrusion detection** (`host_ids` role): Suricata watches `eno2` in IDS mode; alerts are logged to `/var/log/host-ids/eve.json`. Priority 1 alerts and priority 2 alerts in `host_ids_email_categories` email, except signatures in `host_ids_quiet_signatures`, which only appear on the Suricata dashboard.
+
+**DNS blocking:** AdGuard also uses HaGeZi's Threat Intelligence Feeds list. If it blocks something legitimate, allowlist the domain in AdGuard's custom rules (`@@||example.com^`), or turn the list off under Filters, DNS blocklists. AdGuard's rate limit is off (0): the whole house reaches it through the router as one client.
+
+**Tailscale:** the `homelab` ProxyClass and the operator's settings turn off port mapping, which the node cannot provide. `TailscaleHostOffline` emails when crete drops off the tailnet for 10 minutes.
+
+**Weekly reminder:** a Monday email summarises the week and links the "Homelab weekly" dashboard. No email on a Monday means crete, the cluster, Prometheus or the mail path is down.
 
 ## Upgrade Talos and Kubernetes
 

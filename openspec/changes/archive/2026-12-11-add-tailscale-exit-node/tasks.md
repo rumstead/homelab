@@ -8,7 +8,7 @@
 ## 2. Verify
 - [x] 2.1 `ansible-lint` passes on the role
 - [x] 2.2 `ansible-playbook ansible/site.yml --tags tailscale_exit_node --check --diff` shows the expected changes and the login message
-- [ ] 2.3 Apply the role on crete, then confirm `tailscaled` is active and both forwarding sysctls read 1
-- [ ] 2.4 Confirm both Talos nodes still answer and reach the internet after the apply
-- [ ] 2.5 Run `sudo tailscale up --advertise-exit-node`, approve the exit node in the admin console, rerun the role and confirm it reports no change
-- [ ] 2.6 From a tailnet device, select crete as the exit node and confirm its public address is the home address and that Suricata sees the traffic on `eno2`
+- [x] 2.3 Apply the role on crete, then confirm `tailscaled` is active and both forwarding sysctls read 1
+- [x] 2.4 Confirm both Talos nodes still answer and reach the internet after the apply
+- [x] 2.5 Run `sudo tailscale up --advertise-exit-node`, approve the exit node in the admin console, rerun the role and confirm it reports no change
+- [x] 2.6 From a tailnet device, select crete as the exit node and confirm its public address is the home address and that Suricata sees the traffic on `eno2`
