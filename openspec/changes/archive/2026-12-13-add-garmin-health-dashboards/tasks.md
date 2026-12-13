@@ -19,5 +19,5 @@
 - [x] 3.2 The owner creates a separate Garmin login and commits `garmin-tokens-seed.sops.yaml` (design.md, Migration Plan)
 - [x] 3.3 Add the seed to `ksops-generator.yaml` and set the fetcher to `replicas: 1`
 - [x] 3.4 The fetcher logs a stored-token login and the Garmin Stats dashboard shows data
-- [ ] 3.5 After the fetcher's first token refresh (about a day), the fetcher and the host's garmin MCP both still work
+- [x] 3.5 After the fetcher's first token refresh (about a day), the fetcher and the host's garmin MCP both still work
 - [x] 3.6 Hubble shows no dropped egress from `garmin` and none from Grafana to InfluxDB
