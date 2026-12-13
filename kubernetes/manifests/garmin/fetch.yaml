@@ -5,7 +5,7 @@
 # volume. The seed-tokens init container copies the garmin-tokens-seed Secret
 # there on first start and whenever the Secret's content changes.
 # When the session is lost, a new seed is created as described in
-# openspec/changes/add-garmin-health-dashboards/design.md.
+# openspec/changes/archive/2026-12-13-add-garmin-health-dashboards/design.md.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
