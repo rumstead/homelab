@@ -145,6 +145,7 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
   - `golf-upload.tailb4b203.ts.net`
   - `adguard.tailb4b203.ts.net`
   - `mealie.tailb4b203.ts.net`
+  - `hubble.tailb4b203.ts.net` (Hubble UI, no auth)
 
 ## Secrets (SOPS)
 

@@ -122,6 +122,14 @@ specs:
                 protocol: TCP
       - toEndpoints:
           - matchLabels:
+              k8s:io.kubernetes.pod.namespace: kube-system
+              k8s-app: hubble-ui
+        toPorts:
+          - ports:
+              - port: "8081"
+                protocol: TCP
+      - toEndpoints:
+          - matchLabels:
               k8s:io.kubernetes.pod.namespace: mealie
               app: mealie
         toPorts:
