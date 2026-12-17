@@ -36,6 +36,18 @@ host_scanning_trivy_accepted:
     vulnerabilities: ["*"]
     expires: "2027-02-26"
     reason: Latest process-exporter release is built with Go 1.23; replace the exporter or build it from source.
+  - binary: /usr/local/bin/node_exporter
+    vulnerabilities: &go_1_27_4 [CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053]
+    expires: "2027-01-26"
+    reason: Latest node_exporter release; the findings are in the Go standard library and golang.org/x/net it was built with.
+  - binary: /usr/local/bin/trivy
+    vulnerabilities: *go_1_27_4
+    expires: "2027-01-26"
+    reason: Latest trivy release; the findings are in the Go standard library and golang.org/x/net it was built with.
+  - binary: /usr/local/bin/talosctl
+    vulnerabilities: [CVE-2026-97044, CVE-2026-97047]
+    expires: "2027-01-26"
+    reason: Latest talosctl release; the findings are in the golang.org/x/net it was built with.
 # name: the script and unit name; metrics: its file in the textfile directory
 host_scanning_scanners:
   - name: host-trivy-scan

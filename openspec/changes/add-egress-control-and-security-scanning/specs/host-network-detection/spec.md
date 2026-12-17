@@ -16,7 +16,7 @@ Suricata SHALL inspect traffic on crete's physical uplink `eno2`, which carries 
 - **THEN** the traffic SHALL still be forwarded
 
 #### Scenario: Unhealthy capture
-- **WHEN** captured packets stop increasing for 10 minutes, kernel drops exceed 1% over an hour, or the rules are older than three days
+- **WHEN** captured packets stop increasing for 10 minutes, kernel drops stay above 1% of the last hour's packets for 75 minutes, or the rules are older than three days
 - **THEN** an alert email SHALL be sent
 
 ### Requirement: Alert Email Policy

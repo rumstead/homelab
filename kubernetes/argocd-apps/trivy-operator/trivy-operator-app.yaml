@@ -10,7 +10,7 @@ spec:
   sources:
     - repoURL: https://aquasecurity.github.io/helm-charts/
       chart: trivy-operator
-      targetRevision: 0.38.1
+      targetRevision: 0.39.0
       helm:
         valuesObject:
           # Every namespace is scanned, kube-system included.
@@ -59,10 +59,26 @@ spec:
             # A rootfs scan runs inside the scanned container and would also
             # report the Trivy binary the scan job copies into this directory.
             skipDirs: /var/trivyoperator
-            # Accepted findings: each scoped to the files it was found in, with
-            # an expiry after which it reports again.
+            # Accepted findings: each scoped to the files or the package version
+            # it was found in, with an expiry after which it reports again.
             ignoreFileName: .trivyignore.yaml
             ignoreFile:
+              vulnerabilities:
+                # certifi still trusts a distrusted eMudhra intermediate. No
+                # Garmin or Mealie release ships the fix, and the sidecar's
+                # needs a kube-prometheus-stack major upgrade.
+                - id: CVE-2026-144304
+                  purls:
+                    - "pkg:pypi/certifi@2025.1.31" # garmin-fetch-data
+                    - "pkg:pypi/certifi@2026.7.22" # k8s-sidecar
+                  paths:
+                    - "app/.venv/lib/python3*/site-packages/certifi-*.dist-info/METADATA"
+                  expired_at: "2027-01-26T00:00:00Z"
+                # Trivy reports no file path for Mealie's Python packages.
+                - id: CVE-2026-144304
+                  purls:
+                    - "pkg:pypi/certifi@2026.6.17" # mealie
+                  expired_at: "2027-01-26T00:00:00Z"
               secrets:
                 # Mealie bundles python-ldap's test certificates and yt-dlp's
                 # public site API keys and tokens; none are secrets of ours.
