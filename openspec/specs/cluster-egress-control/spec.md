@@ -66,6 +66,10 @@ Prometheus SHALL email an alert naming the source workload and the destination w
 - **WHEN** a workload is denied a destination it has never been denied before
 - **THEN** the alert SHALL fire on that first drop
 
+#### Scenario: Expected drops
+- **WHEN** the drop is a Trivy scan job's, golf-etl's MediaPipe telemetry, or to a pod address Cilium counted as internet
+- **THEN** it SHALL show on the dashboard and SHALL NOT alert
+
 #### Scenario: Repeated drops
 - **WHEN** one workload keeps hitting the same drop
 - **THEN** its alert group SHALL repeat at most once a day

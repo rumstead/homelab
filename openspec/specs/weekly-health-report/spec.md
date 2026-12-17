@@ -21,10 +21,10 @@ Grafana SHALL have a "Homelab weekly" dashboard, provisioned from git, showing t
 
 #### Scenario: Week-over-week view
 - **WHEN** the owner opens the dashboard
-- **THEN** each panel SHALL show this week's data with last week's alongside
+- **THEN** each panel except the list of alerts firing now SHALL show this week's data with last week's alongside
 
 ### Requirement: Monday Reminder Email
-A CronJob in the `monitoring` namespace SHALL email the owner every Monday morning (America/New_York) a short summary of headline figures, each with last week's, and a link to the dashboard. It SHALL reach only Prometheus and `smtp.gmail.com:587`, and SHALL use its own Gmail app password from a SOPS-encrypted Secret.
+A CronJob in the `monitoring` namespace SHALL email the owner every Monday morning (America/New_York) a short summary of headline figures, each with last week's, and a link to Grafana. It SHALL reach only Prometheus and `smtp.gmail.com:587`, and SHALL read its Gmail app password from its own SOPS-encrypted Secret.
 
 #### Scenario: Contents
 - **WHEN** the reminder is sent
@@ -33,15 +33,19 @@ A CronJob in the `monitoring` namespace SHALL email the owner every Monday morni
 
 #### Scenario: Normal week
 - **WHEN** the cluster, Prometheus and the Gmail path are working on Monday morning
-- **THEN** the owner SHALL receive the reminder with this week's and last week's figures and the dashboard link
+- **THEN** the owner SHALL receive the reminder with this week's and last week's figures and the Grafana link
 
 #### Scenario: Missing reminder
-- **WHEN** crete, the cluster, Prometheus or the mail path is down at reminder time
+- **WHEN** crete, the cluster or the mail path is down at reminder time
 - **THEN** no email SHALL arrive, and its absence SHALL be the signal that the alert path needs checking
 
 #### Scenario: Data gap
 - **WHEN** a figure has no data for part of the week
 - **THEN** the email SHALL mark it incomplete instead of showing a misleading number
+
+#### Scenario: Prometheus down
+- **WHEN** Prometheus refuses queries at reminder time
+- **THEN** the email SHALL show "no data" for every figure
 
 #### Scenario: Gmail credential revoked
 - **WHEN** the Gmail app password shared by Alertmanager and the reminder is revoked

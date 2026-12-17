@@ -96,7 +96,7 @@ Gateway configuration: [kubernetes/manifests/gateway/homelab-gateway.yaml](kuber
 
 **Tailscale:** the `homelab` ProxyClass and the operator's settings turn off port mapping, which the node cannot provide. `TailscaleHostOffline` emails when crete drops off the tailnet for 10 minutes.
 
-**Weekly reminder:** a Monday email summarises the week and links the "Homelab weekly" dashboard. No email on a Monday means crete, the cluster, Prometheus or the mail path is down.
+**Weekly reminder:** a Monday email summarises the week and links the "Homelab weekly" dashboard. No email on a Monday means crete, the cluster or the mail path is down. Figures that say "no data" mean Prometheus is.
 
 ## Upgrade Talos and Kubernetes
 
