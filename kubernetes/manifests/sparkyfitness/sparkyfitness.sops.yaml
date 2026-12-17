@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: sparkyfitness
+    namespace: sparkyfitness
+type: Opaque
+stringData:
+    db-password: ENC[AES256_GCM,data:G23yGp8JV6LBFknrFN6NnIyzHWtgvoBbq+/ZzyjRWVFNFeRM9apky2w3KW2Bh9FM,iv:k33G/Mrm4HszUfLYLRlJu4yXV8kOY58Lmfy6LBoW1+w=,tag:y28la6J+9o9RZF2uR/+XgA==,type:str]
+    api-encryption-key: ENC[AES256_GCM,data:2ylzpL02212TBhuHq1zH95XJFAdXIrn/5Z2W2vRM91lydcUfx1o7pQTbGpcITtEdHqgxJaPz1FHXCnc2ZkEZQg==,iv:cZrTBfAWfg0PvgmOuSq/WgYr7mLXmcE5hyg+zcJ1aiQ=,tag:VzoK/7jl/icRqNj1mrl0cw==,type:str]
+    better-auth-secret: ENC[AES256_GCM,data:Nf4+cyqU0I3F12S/1H8BNgz349oj90UlQStMa0g8V3zL8enx636x3wDrw5g=,iv:C8Iu20V6afpfiteAUYsbTwPviRnRTaRGTM+szrZShRA=,tag:n1giE9/ofKP/k25LyigB6w==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByd05YRHZaa0JvU2l0c01R
+            TWNDVy9qV3ZDSDg4emVYMWQ5UjdzL3kxYmdjCk5GOE5sM21Tc3pNNU9zWU5FN09X
+            TVFGS1JvVFBDdmM3L3VJaUlwZmNGTE0KLS0tIG5jdlVCTWN4TGZMVHNuem1JZnBk
+            RjN1alBpVFBFdzZCaFhXbmNXMlpqMTAK4o1Xo5W/1kT7TPxJodavPl7gTxjl8ZJ3
+            6tQ0SjGKamPgvr3V55bYU/sFuThnEB+rJlkNNuBUAA74R8yU6vHrcQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age16jjl5fju6syvlmqryqnscc80ertz87fydjf8dxfuhm77ycuw0clqwuyn85
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-17T14:55:02Z"
+    mac: ENC[AES256_GCM,data:V8MqXL11vozar7nHg6etefTB9HoLuE61BNrwUqvV5W+5hoZTWGo7euDEkGy6mjWaD2/3cnOEWIr51d1qVVmWELqw9x6ukw9GvR3Jg7vFhlyYRN5ULpkFDHdmJRtkZXow8al8tJUiARMhKYxeWzrgW4EATasenKlJVjtUlw9WrrI=,iv:8DS7ZCl3PZzbj60Ww1Yx7OP/OBoX1awKg2B0bBax0Wg=,tag:W1dPMEEthHb5n8kFJcKodg==,type:str]
+    version: 3.13.3

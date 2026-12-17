@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: sparkyfitness-backup
+    namespace: sparkyfitness
+type: Opaque
+stringData:
+    RESTIC_REPOSITORY: ENC[AES256_GCM,data:xYlahY8tlkYPPNHue+CrZ0d4C4g/Ui6jK7OXr78RdW3Q0SL8Rk4MAodRHKfF2/w76sdW1sf1vQ7Dv8KJJnjowlppF2A=,iv:spQ8e2NKtIqDJA5ozQQ5HIbQ5hnGCRsnpRhL8c6hmh4=,tag:b416XGQ4wZb/B9NIfDPZNg==,type:str]
+    RESTIC_PASSWORD: ENC[AES256_GCM,data:5NNJsGRoBKEYCqw7+wi4oiXWxjbXlawPvnaiXF2S0rSni6L+6gDgeeWfHGib3zhHHDW4zTH0KeUMwDmOdVb/BA==,iv:+jM7WZvyw8PJ61a8yuRrfpJGaz1Zgv2gCwbSOxXUrOk=,tag:MtTsMcdKeW6xVLUvb7Kiaw==,type:str]
+    AWS_ACCESS_KEY_ID: ENC[AES256_GCM,data:bYe2zYBW1w==,iv:TXc1EDKBudS2senm7uZd8A/YvGXZsadbXTB88thUrlg=,tag:mBGLmLy1DrG6zEbNYePTxA==,type:str]
+    AWS_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:Li4fbKiBDw==,iv:404NERiA687qGhyhc8xkKmmQ7aR+Cx4Q+elunDiEkLA=,tag:+EdEQCMZgCEmqg5MZktJeg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB3cEY4OWROQzZ5NlowWDUr
+            NjM1bkQvNkw4YWpiQi9CMnlYaERtZVBGUTJNCmZreWprM0ZJdUJnOVJnN2UxRW1x
+            c25XWU13bHVxZVd4SStxbk0yTStCOW8KLS0tIG1sVlp0SXdwTlp3KzNGT3k3WDVZ
+            R0NnbHhyZ1VwenE3cjN2K2JLTTNYSFUKwhyhX1wCqSzKMkTn6dSm8/HnLs632xXv
+            5U/xd+EdikDDM4GA3rgZ3REcbTOebfhZ9dO3u763mYJTKaD/93oeSQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age16jjl5fju6syvlmqryqnscc80ertz87fydjf8dxfuhm77ycuw0clqwuyn85
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-17T15:06:03Z"
+    mac: ENC[AES256_GCM,data:eDhBod9nCXsQ5SLX8I4mPByLMaWIiw2MHxBQJk5j10tAK+2VtLHHkcmkjZGbhkoyB8fj9i90nmcyZRJzlmvDebzyAh5wu4gMQ2RyMu3KYYzUp46PJvNYrJDUG04fcobfF4N25kcNIWJg9cpczni82E11kPoBcbm1IHaEQL7Bueo=,iv:vCgcGvSgLifmiyaHmrjtfXJJy04hVyeQAUfG6OFMCt4=,tag:Z0vNaDmdPpRzZjFhEcOWLg==,type:str]
+    version: 3.13.3

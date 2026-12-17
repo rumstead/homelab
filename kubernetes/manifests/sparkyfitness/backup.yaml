@@ -1,0 +1,114 @@
+# Daily encrypted copy of the database and uploads in a Cloudflare R2 bucket.
+# Restore into an empty database: restic restore latest, create the sparky_app
+# role, psql the dump, copy uploads/ back, then start the server.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sparkyfitness-backup
+  namespace: sparkyfitness
+spec:
+  schedule: "30 4 * * *"
+  timeZone: America/New_York
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app: sparkyfitness-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: postgres:18.7-alpine
+              command: ["pg_dump", "--file=/backup/db/sparkyfitness.sql"]
+              env:
+                - name: PGHOST
+                  value: sparkyfitness-db
+                - name: PGDATABASE
+                  value: sparkyfitness_db
+                - name: PGUSER
+                  value: sparky
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: sparkyfitness
+                      key: db-password
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+              volumeMounts:
+                - name: dump
+                  mountPath: /backup/db
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0
+              command: ["/bin/sh", "-euc"]
+              args:
+                - |
+                  # Exit code 10: the repository does not exist yet.
+                  rc=0; restic cat config >/dev/null || rc=$?
+                  if [ "$rc" -eq 10 ]; then restic init; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
+                  restic unlock
+                  restic backup --host sparkyfitness /backup
+                  restic forget --host sparkyfitness --prune \
+                    --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+                  restic check
+              env:
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/cache
+                - name: AWS_DEFAULT_REGION
+                  value: auto
+              envFrom:
+                - secretRef:
+                    name: sparkyfitness-backup
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
+              volumeMounts:
+                - name: dump
+                  mountPath: /backup/db
+                  readOnly: true
+                - name: uploads
+                  mountPath: /backup/uploads
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: dump
+              emptyDir: {}
+            - name: uploads
+              persistentVolumeClaim:
+                claimName: sparkyfitness-uploads
+            - name: tmp
+              emptyDir: {}
