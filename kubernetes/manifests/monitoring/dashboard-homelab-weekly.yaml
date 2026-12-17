@@ -1184,7 +1184,7 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Suricata hits per hour (appears when phase 6 lands)",
+          "title": "Suricata hits per hour",
           "id": 17,
           "datasource": {
             "type": "prometheus",
