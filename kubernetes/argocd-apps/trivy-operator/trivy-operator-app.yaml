@@ -94,6 +94,7 @@ spec:
                 - id: aws-access-key-id
                   paths:
                     - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/shahid.py"
+                    - "opt/mealie/lib/python3*/site-packages/yt_dlp/extractor/__pycache__/shahid.*.pyc"
                   expired_at: "2027-03-10T00:00:00Z"
             storageSize: "2Gi"
             resources:

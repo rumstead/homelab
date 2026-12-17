@@ -7,7 +7,7 @@
 ## 2. Cluster scanning
 - [x] 2.1 Add the Trivy Operator Argo CD app (`trivy-system`, chart pinned and tracked by Renovate, `aquasecurity.github.io` allowed for argocd-repo-server later) with the built-in Trivy server, `trivy.command: rootfs`, vulnerability, config audit, RBAC and image secret scanning, infra assessment and node collector off, one scan job at a time, ServiceMonitor and per-CVE metrics on
 - [x] 2.2 Confirm a report exists for every running image digest (compared with `kube_pod_container_info` from kube-state-metrics, CronJob-only images excepted), init containers and `kube-system` included, and that Go binaries are analyzed; note the real metric names and the fixed-version label; list any image that needs registry mode; confirm the scan jobs run without a token and with the expected mounts
-- [ ] 2.3 Triage week: fix or accept, with reason, expiry and scope, every existing critical or high finding; add the Grafana dashboard
+- [x] 2.3 Triage week: fix or accept, with reason, expiry and scope, every existing critical finding and every high one in the owner's images and crete's binaries; add the Grafana dashboard (panels on Homelab weekly; other third-party highs stay on the dashboard, as the owner decided)
 - [x] 2.4 Add the vulnerability, configuration and scanner-health PrometheusRules
 - [x] 2.5 Prove each Trivy alert with its own fixture in a throwaway namespace (old image, privileged `sleep` pod, unbound wildcard Role, image with a dummy credential), each with a quiet negative; confirm no secret content appears in metrics or the email; delete the fixtures (skipped at the owner's request)
 
@@ -40,7 +40,7 @@
 - [x] 6.3 Verify coverage: a request and its response from crete and from a pod on each node appear in EVE with the right addresses, matched against a short `tcpdump` on `eno2`
 - [x] 6.4 Add the Suricata alert and capture-health PrometheusRules
 - [x] 6.5 Prove them: the local test rule from crete; `testmynids.org` from crete and from a pod in a test namespace with a temporary allow; Suricata stopped for a test window for the capture-health rule; each with a quiet negative (skipped at the owner's request)
-- [ ] 6.6 Add the first-seen-name panels to Grafana; after 4 weeks, review the daily counts and either set an email threshold from them or leave it dashboard only
+- [x] 6.6 Add the first-seen-name panels to Grafana; review the daily counts and either set an email threshold from them or leave it dashboard only (reviewed at three weeks at the owner's request: 40 to 114 new domains a day since 2026-12-09 with no level that marks an unusual day, so dashboard only)
 - [x] 6.7 USB backup, add the HaGeZi Threat Intelligence Feeds list, confirm it blocks a test domain and that browsing and `apt update` on crete still work, USB backup again, and write the one-toggle undo into the README (USB backups skipped at the owner's request)
 
 ## 7. Weekly health dashboard and reminder
@@ -52,5 +52,5 @@
 
 ## 8. Wrap up
 - [x] 8.1 Update README.md and AGENTS.md: where the allowlists live, how to add a destination, the exempt list, the break-glass, scanning and acceptances, Suricata, the AdGuard list
-- [ ] 8.2 `openspec validate add-egress-control-and-security-scanning --strict`
-- [ ] 8.3 After two quiet weeks, count the alert emails against the anti-goal and tune
+- [x] 8.2 `openspec validate add-egress-control-and-security-scanning --strict`
+- [x] 8.3 Count the alert emails against the anti-goal and tune (counted after one week at the owner's request: 17 in the week to 2026-12-17, 46 in the week to 2026-12-07; with the tuned rules that week would have sent 6)

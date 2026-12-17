@@ -44,12 +44,16 @@ Hubble SHALL export metrics to Prometheus that identify which workload sent traf
 - **THEN** a Hubble DNS metric SHALL record the query labeled with the source workload
 
 ### Requirement: DNS Visibility Without Enforcement
-A cluster-wide policy SHALL route pod DNS through the Cilium DNS proxy so flows carry hostnames, and it SHALL NOT enable default deny for any endpoint.
+A cluster-wide policy SHALL route pod DNS through the Cilium DNS proxy so flows carry hostnames. This policy itself SHALL NOT enable default deny for any endpoint and SHALL allow nothing beyond DNS to `kube-dns`. Egress default deny comes only from the baseline policy in `cluster-egress-control`.
 
 #### Scenario: Existing traffic is unaffected
-- **WHEN** the DNS visibility policy is applied
+- **WHEN** a pod runs in a namespace on the egress baseline's exempt list
 - **THEN** no flow that was previously forwarded SHALL be dropped
-- **AND** pods SHALL continue to resolve cluster and external names
+- **AND** the pod SHALL continue to resolve cluster and external names
+
+#### Scenario: Policed namespace
+- **WHEN** a pod runs in a namespace covered by the egress baseline
+- **THEN** its DNS queries SHALL still pass through the Cilium DNS proxy and its flows SHALL carry hostnames
 
 ### Requirement: Network Dashboards
 Grafana SHALL include the Cilium and Hubble dashboards and an Egress dashboard showing external destinations per workload.
