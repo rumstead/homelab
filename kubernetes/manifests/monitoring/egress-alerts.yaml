@@ -44,6 +44,7 @@ spec:
               1. Details: kubectl -n kube-system exec ds/cilium -c cilium-agent -- grep '"verdict":"AUDIT"' /var/run/cilium/hubble/audit.log | tail
 
         # While Cilium restarts, pod addresses (10.244.0.0/16) briefly count as world.
+        # Those drops show only on the Egress dashboard.
         - alert: EgressDropped
           expr: |
             (
