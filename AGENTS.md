@@ -19,8 +19,6 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 # Agent Operating Reference
 
-Last updated: 2026-12-11
-
 Use this file as the operational context for repository changes.
 
 ## Scope and intent
@@ -61,8 +59,8 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 
 ### Versions
 
-- Talos: `v1.14.7`
-- Kubernetes: `1.36.7`
+- Talos, Kubernetes and host CLIs: [ansible/group_vars/all.yml](ansible/group_vars/all.yml)
+- Workload images and charts: the manifests and Argo CD apps under [kubernetes](kubernetes)
 
 ### Network and node identity
 
@@ -186,14 +184,11 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 ## Monitoring and DNS workloads
 
 - AdGuard Home manifest: [kubernetes/manifests/adguard-home/adguard-home.yaml](kubernetes/manifests/adguard-home/adguard-home.yaml)
-  - Image: `adguard/adguardhome:v0.107.80`
   - Blocklists include HaGeZi's Threat Intelligence Feeds; the rate limit is off (set in AdGuard, not in git) because the router forwards the whole LAN as one client
   - DNS LoadBalancer requested IP: `192.168.1.246`
 - AdGuard exporter manifest: [kubernetes/manifests/adguard-home/adguard-exporter.yaml](kubernetes/manifests/adguard-home/adguard-exporter.yaml)
-  - Image: `ghcr.io/henrywhitaker3/adguard-exporter:v1.2.3`
   - Metrics port: `9618`
 - Monitoring stack values: [kubernetes/argocd-apps/monitoring/kube-prometheus-stack-app.yaml](kubernetes/argocd-apps/monitoring/kube-prometheus-stack-app.yaml)
-  - Chart: `91.9.0`
   - Prometheus retention: `15d` (time) / `9GB` (size)
   - Prometheus WAL compression: enabled
   - Prometheus PVC: `10Gi`

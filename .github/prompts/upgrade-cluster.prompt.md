@@ -37,7 +37,3 @@ Perform a live upgrade of Talos and Kubernetes on the homelab cluster. The clust
    - Run `talosctl version --nodes 192.168.1.245,192.168.1.222` and confirm both nodes show the new Talos version.
    - Run `kubectl get nodes -o wide` and confirm both nodes show the new Kubernetes version and `Ready` status.
    - Run `ansible-playbook ansible/site.yml --tags talos_config` and confirm it reports no drift.
-
-7. **Update repo version references**
-   - `README.md`: version notes under "Environment notes"
-   - `AGENTS.md`: versions under the "Versions" section
