@@ -114,7 +114,7 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 - `lifting-data`
 - `garmin` (Garmin health data in InfluxDB, shown in Grafana; see [kubernetes/manifests/garmin](kubernetes/manifests/garmin))
 - `mealie` (recipes, meal plans and shopping lists on SQLite, tailnet only; see [kubernetes/manifests/mealie](kubernetes/manifests/mealie))
-- `sparkyfitness` (calorie tracker on PostgreSQL, tailnet only, daily encrypted backup to Cloudflare R2; see [kubernetes/manifests/sparkyfitness](kubernetes/manifests/sparkyfitness))
+- `sparkyfitness` (calorie tracker on PostgreSQL, tailnet only, daily encrypted backup to Backblaze B2; see [kubernetes/manifests/sparkyfitness](kubernetes/manifests/sparkyfitness))
 - `tailscale-operator`
 
 ## Networking and ingress details

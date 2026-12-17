@@ -24,7 +24,7 @@ spec:
           annotations:
             summary: "{{ $labels.cronjob }} has not succeeded for {{ $value | humanizeDuration }}"
             description: >-
-              The daily copy to Cloudflare R2 is not being made.
+              The daily copy to Backblaze B2 is not being made.
             runbook: |
               1. kubectl -n {{ $labels.namespace }} get jobs
               2. kubectl -n {{ $labels.namespace }} logs -l app=sparkyfitness-backup --all-containers --tail=50

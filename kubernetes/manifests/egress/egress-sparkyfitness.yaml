@@ -4,7 +4,7 @@ metadata:
   name: egress
   namespace: sparkyfitness
 specs:
-  # The R2 endpoint's first label is the account ID.
+  # The backup bucket's S3 endpoint, whose second label is the region.
   - endpointSelector:
       matchLabels:
         app: sparkyfitness-backup
@@ -20,7 +20,7 @@ specs:
               - port: "5432"
                 protocol: TCP
       - toFQDNs:
-          - matchPattern: "*.r2.cloudflarestorage.com"
+          - matchPattern: "s3.*.backblazeb2.com"
         toPorts:
           - ports:
               - port: "443"

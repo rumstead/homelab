@@ -1,4 +1,4 @@
-# Daily encrypted copy of the database and uploads in a Cloudflare R2 bucket.
+# Daily encrypted copy of the database and uploads in a Backblaze B2 bucket.
 # Restore into an empty database: restic restore latest, create the sparky_app
 # role, psql the dump, copy uploads/ back, then start the server.
 apiVersion: batch/v1
@@ -78,8 +78,6 @@ spec:
               env:
                 - name: RESTIC_CACHE_DIR
                   value: /tmp/cache
-                - name: AWS_DEFAULT_REGION
-                  value: auto
               envFrom:
                 - secretRef:
                     name: sparkyfitness-backup

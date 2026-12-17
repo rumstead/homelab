@@ -68,20 +68,22 @@ The owner signs in to Garmin once in the SparkyFitness UI, with an MFA code if a
 - Claude reads labels, barcodes and plates itself. It uses a food database match when there is one, the label next, and an estimate last. It logs the entry, then replies with the food, amount and calories, and says when a figure is an estimate. A wrong entry is fixed by telling it.
 
 ### Backups
-A daily CronJob copies the database and uploads to a private Cloudflare R2 bucket, `sparkyfitness-backups`:
+A daily CronJob copies the database and uploads to a private Backblaze B2 bucket through its S3-compatible API:
 
 1. `postgres:18.7-alpine` runs `pg_dump` into an emptyDir.
 2. `restic/restic:0.20.0` encrypts the dump and uploads, sends what changed, and checks the repository.
 
 | Option | Trade-off |
 |---|---|
-| **Cloudflare R2 (chosen)** | 10 GB free and built for this; needs an account with a payment method, and storage past 10 GB is billed at under 2 cents per GB a month |
+| **Backblaze B2 (chosen)** | 10 GB free, no payment method needed to sign up |
+| Cloudflare R2 | 10 GB free; enabling it goes through a checkout |
 | Private GitHub repo | No new account; files are capped at 100 MiB |
 | Google Drive | Existing account; the rclone client is being retired and the quota has already run out once |
 | Amazon Prime | Amazon Photos keeps photos and videos, with no place for a database dump |
 
 - Restic keeps 7 daily, 4 weekly and 6 monthly snapshots and stores unchanged data once.
-- The R2 token is limited to this bucket with **Object Read & Write**. It is in `sparkyfitness-backup.sops.yaml` with the repository address and the restic password.
+- The bucket's lifecycle setting is **Keep only the last version of the file**. B2 otherwise keeps the files restic deletes, hidden, and they count toward the 10 GB.
+- The application key is limited to this bucket with **Read and Write**. It is in `sparkyfitness-backup.sops.yaml` with the repository address and the restic password.
 - A restore needs this git repo, the age key and the bucket. The age key has to exist somewhere other than crete.
 - To restore into an empty database, create the `sparky_app` role, load the dump with `psql`, copy the uploads back, then start the server.
 - One alert fires when the last successful run is older than 36 hours, or when there has been none 36 hours after the CronJob was created. With the whole homelab down it cannot email, and the missing Monday report is the signal.
@@ -92,7 +94,7 @@ A daily CronJob copies the database and uploads to a private Cloudflare R2 bucke
 | Server | Database, Garmin service, `world.openfoodfacts.org`, `search.openfoodfacts.org`, `api.nal.usda.gov`, `raw.githubusercontent.com` |
 | Frontend | Server |
 | Garmin service | `sso.garmin.com`, `connect.garmin.com`, `connectapi.garmin.com`, `diauth.garmin.com` |
-| Backup job | Database, `*.r2.cloudflarestorage.com` |
+| Backup job | Database, `s3.*.backblazeb2.com` |
 | Database | None |
 
 `raw.githubusercontent.com` serves the project's announcements and the exercise library. The GitHub release check is turned off in the admin settings, since Renovate covers updates.
@@ -114,7 +116,7 @@ A daily CronJob copies the database and uploads to a private Cloudflare R2 bucke
 
 Back to MyFitnessPal:
 1. Use **Remove from Apple Health** in the app, then reconnect MyFitnessPal.
-2. Remove the Application and its manifests from git, delete the `sparkyfitness` namespace, revoke the R2 token and the API key, and disconnect Garmin. The volumes use the `Retain` policy and stay on the node until removed by hand.
+2. Remove the Application and its manifests from git, delete the `sparkyfitness` namespace, delete the B2 application key and the SparkyFitness API key, and disconnect Garmin. The volumes use the `Retain` policy and stay on the node until removed by hand.
 3. Keep the bucket until the data is no longer wanted.
 
 A failed upgrade: set the previous image versions in git and restore the archive taken before the upgrade, because the migrated database does not go back on its own.

@@ -8,7 +8,7 @@ The owner wants free calorie tracking with barcode scanning and food lookup, whe
 - A Tailscale Ingress `fitness` (`https://fitness.tailb4b203.ts.net`), tailnet only
 - Garmin is the only source of calories burned (Device Projection mode); Apple Health supplies weight and body fat and receives logged food
 - Claude Code on crete uses the SparkyFitness MCP server with an API key of the owner's account
-- A daily encrypted backup of the database and uploads to a private Cloudflare R2 bucket, with an alert when it goes stale and a restore test
+- A daily encrypted backup of the database and uploads to a private Backblaze B2 bucket, with an alert when it goes stale and a restore test
 - Egress allowlists for the namespace, and the frontend as a backend of the Tailscale ingress proxies
 - Renovate keeps the three SparkyFitness images in one PR of their own
 - `AGENTS.md`: managed applications and tailnet hostnames
@@ -22,5 +22,5 @@ The owner wants free calorie tracking with barcode scanning and food lookup, whe
   - `kubernetes/manifests/monitoring/` (backup alert)
   - the Renovate config, `AGENTS.md`
 - Breaking changes: none
-- Needs from the owner: a Cloudflare R2 bucket and token, a SparkyFitness account, a Garmin login in the app, a free USDA API key, and the iPhone app settings
+- Needs from the owner: a Backblaze B2 bucket and application key, a SparkyFitness account, a Garmin login in the app, a free USDA API key, and the iPhone app settings
 - Out of scope: public access (Funnel stays off), the claude.ai connector, the Hevy integration, SparkyFitness's own AI chat, food data in Grafana, backups of other namespaces

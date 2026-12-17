@@ -14,10 +14,10 @@
 - [ ] 2.4 Turn off the GitHub release check; add the USDA key; Hubble shows no unexpected drops
 
 ## 3. Backups
-- [ ] 3.1 Owner creates the R2 bucket and its token and puts them in `sparkyfitness-backup.sops.yaml`, and confirms the age key exists somewhere other than crete
+- [ ] 3.1 Owner creates the B2 bucket and its application key and puts them in `sparkyfitness-backup.sops.yaml`, and confirms the age key exists somewhere other than crete
 - [x] 3.2 Add the backup CronJob, its SOPS secret and the backup alert
 - [ ] 3.3 A run succeeds and the snapshot is in the bucket
-- [ ] 3.4 On crete, restore a snapshot from R2 into an empty PostgreSQL and SparkyFitness server in containers, log in, see the diary and an uploaded image, then remove them
+- [ ] 3.4 On crete, restore a snapshot from B2 into an empty PostgreSQL and SparkyFitness server in containers, log in, see the diary and an uploaded image, then remove them
 - [ ] 3.5 Fire the backup alert once and receive the email
 
 ## 4. Calories
