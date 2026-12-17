@@ -1,0 +1,77 @@
+# Calls Garmin Connect for the server, which keeps the tokens encrypted in the
+# database. This service stores nothing.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sparkyfitness-garmin
+  namespace: sparkyfitness
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sparkyfitness-garmin
+  template:
+    metadata:
+      labels:
+        app: sparkyfitness-garmin
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1
+        runAsGroup: 1
+        fsGroup: 1
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: garmin
+          image: codewithcj/sparkyfitness_garmin:v1.13.2
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: GARMIN_SERVICE_PORT
+              value: "8000"
+            - name: GARMIN_SERVICE_IS_CN
+              value: "false"
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sparkyfitness-garmin
+  namespace: sparkyfitness
+spec:
+  selector:
+    app: sparkyfitness-garmin
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

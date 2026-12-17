@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: backup-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: backup.rules
+      rules:
+        # A CronJob that never succeeded has no last success, so its age counts
+        # from its creation.
+        - alert: BackupStale
+          expr: |
+            time() - (
+              max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{cronjob="sparkyfitness-backup"})
+              or
+              max by (namespace, cronjob) (kube_cronjob_created{cronjob="sparkyfitness-backup"})
+            ) > 36 * 3600
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.cronjob }} has not succeeded for {{ $value | humanizeDuration }}"
+            description: >-
+              The daily copy to Backblaze B2 is not being made.
+            runbook: |
+              1. kubectl -n {{ $labels.namespace }} get jobs
+              2. kubectl -n {{ $labels.namespace }} logs -l app=sparkyfitness-backup --all-containers --tail=50

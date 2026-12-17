@@ -1,0 +1,15 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fitness
+  namespace: sparkyfitness
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: sparkyfitness-frontend
+      port:
+        number: 80
+  tls:
+    - hosts:
+        - fitness

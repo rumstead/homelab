@@ -68,6 +68,18 @@
       matchUpdateTypes: ['major'],
       dependencyDashboardApproval: true,
     },
+    {
+      // The server migrates its database, so its images change version together.
+      matchPackageNames: ['codewithcj/sparkyfitness*'],
+      groupName: 'sparkyfitness',
+      minimumGroupSize: 3,
+    },
+    {
+      // A PostgreSQL major needs a dump and restore.
+      matchPackageNames: ['postgres'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
   ],
 
   customManagers: [
