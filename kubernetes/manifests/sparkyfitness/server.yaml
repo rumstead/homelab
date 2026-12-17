@@ -56,9 +56,8 @@ spec:
             # The Tailscale proxy and the frontend's nginx.
             - name: SPARKY_FITNESS_TRUSTED_PROXY_HOPS
               value: "2"
-            # Set to "true" once the owner's account exists.
             - name: SPARKY_FITNESS_DISABLE_SIGNUP
-              value: "false"
+              value: "true"
             - name: GARMIN_MICROSERVICE_URL
               value: http://sparkyfitness-garmin:8000
             - name: SPARKY_FITNESS_DB_HOST

@@ -8,7 +8,7 @@
 - [x] 1.7 Server-side dry run of every manifest with no Pod Security `restricted` warning
 
 ## 2. Rollout
-- [ ] 2.1 Argo CD `sparkyfitness` is Synced and Healthy with every pod Ready
+- [x] 2.1 Argo CD `sparkyfitness` is Synced and Healthy with every pod Ready
 - [ ] 2.2 `https://fitness.tailb4b203.ts.net` loads on a tailnet device
 - [ ] 2.3 Owner creates the account; signup is turned off and a registration attempt is refused
 - [ ] 2.4 Turn off the GitHub release check; add the USDA key; Hubble shows no unexpected drops
