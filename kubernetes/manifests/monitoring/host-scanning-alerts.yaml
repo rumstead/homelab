@@ -10,14 +10,12 @@ spec:
     - name: host-scanning.rules
       rules:
         # Go binaries apt does not manage (talosctl, sops, age, the exporters).
+        # No resource label, so every affected binary shares one email.
         - alert: HostBinaryVulnerability
           expr: |
-            label_replace(
-              sum by (binary, test) (
-                host_trivy_vulnerabilities{job="host-node-exporter", fixable="true", severity=~"CRITICAL|HIGH"}
-              ) > 0,
-              "resource", "$1", "binary", "(.*)"
-            )
+            sum by (binary, test) (
+              host_trivy_vulnerabilities{job="host-node-exporter", fixable="true", severity=~"CRITICAL|HIGH"}
+            ) > 0
           labels:
             severity: warning
             alert_class: vulnerability

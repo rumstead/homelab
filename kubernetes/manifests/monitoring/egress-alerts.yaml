@@ -43,13 +43,15 @@ spec:
             runbook: |
               1. Details: kubectl -n kube-system exec ds/cilium -c cilium-agent -- grep '"verdict":"AUDIT"' /var/run/cilium/hubble/audit.log | tail
 
+        # While Cilium restarts, pod addresses (10.244.0.0/16) briefly count as world.
+        # Those drops show only on the Egress dashboard.
         - alert: EgressDropped
           expr: |
             (
-              (sum by (source_namespace, source, destination, port) (increase(hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*"}[10m])) > 0)
+              (sum by (source_namespace, source, destination, port) (increase(hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*", destination!~"10[.]244[.].*"}[10m])) > 0)
               or
               (
-                sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*"}) > 0
+                sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED", source!~"scan-vulnerabilityreport.*", destination!~"10[.]244[.].*"}) > 0
                 unless on (source_namespace, source, destination, port)
                 sum by (source_namespace, source, destination, port) (hubble_flows_to_world_total{verdict="DROPPED"} offset 10m)
               )

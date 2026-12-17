@@ -20,14 +20,14 @@ Trivy Operator SHALL scan every container image running in the cluster for known
 - **THEN** one weekly digest email SHALL list them
 
 ### Requirement: Accepted Findings In The Repo
-Findings that are accepted rather than fixed SHALL be recorded in the repo with a reason and an expiry date, scoped to the finding and the affected image or resource, and alerts SHALL start only after the existing findings have been triaged. Metrics and emails SHALL NOT contain matched secret content.
+Findings that are accepted rather than fixed SHALL be recorded in the repo with a reason and an expiry date, scoped to the finding and the affected files, package version or resource, and alerts SHALL start only after the existing findings have been triaged. Metrics and emails SHALL NOT contain matched secret content.
 
 #### Scenario: Accepted finding
-- **WHEN** an accepted finding is reported for the image or resource it was accepted for
+- **WHEN** an accepted finding is reported for the files, package version or resource it was accepted for
 - **THEN** it SHALL NOT send email
 
-#### Scenario: Same CVE in a new image
-- **WHEN** an accepted CVE appears in a different image
+#### Scenario: Same CVE in another package version
+- **WHEN** an accepted CVE appears in a package version it was not accepted for
 - **THEN** it SHALL alert
 
 ### Requirement: Cluster Configuration Audit

@@ -52,18 +52,21 @@ spec:
               1. ssh 192.168.1.234 'systemctl status suricata --no-pager; sudo tail -20 /var/log/host-ids/suricata.log'
               2. Last stats: ssh 192.168.1.234 "sudo jq -c 'select(.event_type==\"stats\") | .stats.capture' /var/log/host-ids/eve.json | tail -2"
 
+        # A burst of a few seconds stays in the 1h window for an hour, so only
+        # drops that keep happening outlast the 75 minutes.
         - alert: SuricataKernelDrops
           expr: |
             increase(host_ids_kernel_drops_total{job="host-node-exporter", test!="true"}[1h])
               / increase(host_ids_packets_total{job="host-node-exporter", test!="true"}[1h]) > 0.01
             and
             increase(host_ids_packets_total{job="host-node-exporter", test!="true"}[1h]) >= 10000
+          for: 75m
           labels:
             severity: warning
             alert_class: host
             scanner: host_ids
           annotations:
-            summary: "Suricata on crete dropped {{ $value | humanizePercentage }} of packets in the last hour"
+            summary: "Suricata on crete keeps dropping packets ({{ $value | humanizePercentage }} in the last hour)"
             description: >-
               The kernel dropped packets before Suricata read them, so traffic on eno2 went uninspected.
               Capture threads, ring size or offloads need tuning.
