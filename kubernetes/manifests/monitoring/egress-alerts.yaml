@@ -13,11 +13,10 @@ spec:
         # each rule also fires on a positive series that did not exist 10
         # minutes ago. Both sides are summed over the alert's own labels, so
         # renamed series after a Cilium agent restart do not look new. Trivy scan
-        # jobs need only the Trivy server, and their version checks to
-        # check.trivy.dev are blocked on purpose, so no scan job world flow
-        # alerts. The flow is not always labelled with the hostname. MediaPipe's
-        # usage logging from golf-etl-poll to play.googleapis.com is blocked on
-        # purpose too.
+        # jobs' version checks to check.trivy.dev are blocked on purpose, so no
+        # scan job world flow alerts. The flow is not always labelled with the
+        # hostname. MediaPipe's usage logging from golf-etl-poll to
+        # play.googleapis.com is blocked on purpose too.
         - alert: EgressWouldBeDropped
           expr: |
             (

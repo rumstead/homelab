@@ -20,7 +20,7 @@ specs:
           - ports:
               - port: "4954"
                 protocol: TCP
-  # Only the server downloads the vulnerability database.
+  # The server downloads the vulnerability database.
   - endpointSelector:
       matchLabels:
         app.kubernetes.io/name: trivy-server
@@ -34,8 +34,9 @@ specs:
           - ports:
               - port: "443"
                 protocol: TCP
-  # Scan jobs (every other pod) only query the server. Their attempts to
-  # reach check.trivy.dev (version check and telemetry) stay blocked.
+  # Scan jobs (every other pod) query the server, and download the Java
+  # database themselves when an image has JARs. Their attempts to reach
+  # check.trivy.dev (version check and telemetry) stay blocked.
   - endpointSelector:
       matchExpressions:
         - key: app.kubernetes.io/name
@@ -53,4 +54,10 @@ specs:
         toPorts:
           - ports:
               - port: "4954"
+                protocol: TCP
+      - toFQDNs:
+          - matchName: mirror.gcr.io
+        toPorts:
+          - ports:
+              - port: "443"
                 protocol: TCP
