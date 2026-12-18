@@ -26,8 +26,8 @@ spec:
             # layouts, not Talos.
             infraAssessmentScannerEnabled: false
             clusterComplianceEnabled: false
-            # The server alone holds the vulnerability database, so scan jobs
-            # only talk to it.
+            # The server holds the vulnerability database. Scan jobs fetch
+            # only the Java database themselves.
             builtInTrivyServer: true
             # Per-CVE metrics carry the fixed version that alerts filter on.
             metricsVulnIdEnabled: true

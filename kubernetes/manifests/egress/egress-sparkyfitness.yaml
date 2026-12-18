@@ -52,6 +52,7 @@ specs:
       - toFQDNs:
           - matchName: world.openfoodfacts.org
           - matchName: search.openfoodfacts.org
+          - matchName: images.openfoodfacts.org
           - matchName: api.nal.usda.gov
           - matchName: raw.githubusercontent.com
         toPorts:
