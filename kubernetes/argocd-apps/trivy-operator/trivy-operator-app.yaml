@@ -65,12 +65,10 @@ spec:
             ignoreFile:
               vulnerabilities:
                 # certifi still trusts a distrusted eMudhra intermediate. No
-                # Garmin or Mealie release ships the fix, and the sidecar's
-                # needs a kube-prometheus-stack major upgrade.
+                # Garmin or Mealie release ships the fix.
                 - id: CVE-2026-144304
                   purls:
                     - "pkg:pypi/certifi@2025.1.31" # garmin-fetch-data
-                    - "pkg:pypi/certifi@2026.7.22" # k8s-sidecar
                   paths:
                     - "app/.venv/lib/python3*/site-packages/certifi-*.dist-info/METADATA"
                   expired_at: "2027-01-26T00:00:00Z"
