@@ -43,10 +43,15 @@
       groupName: 'talos and kubernetes patches',
     },
     {
-      // Kubernetes must stay within the range tested by the installed Cilium release.
+      // Check that Talos and Cilium support the new Kubernetes minor.
       matchPackageNames: ['siderolabs/talos', 'kubernetes/kubernetes'],
       matchUpdateTypes: ['major', 'minor'],
       groupName: 'talos and kubernetes',
+    },
+    {
+      // Talos 1.14 supports Kubernetes up to 1.37.
+      matchPackageNames: ['kubernetes/kubernetes'],
+      allowedVersions: '<1.38.0',
     },
     {
       // Own PR: Gateway API CRDs must stay compatible with the installed Cilium version.
@@ -63,6 +68,12 @@
     {
       // A PostgreSQL major needs a dump and restore.
       matchPackageNames: ['postgres'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      // The Garmin fetcher and dashboards need InfluxDB 1.x.
+      matchPackageNames: ['influxdb'],
       matchUpdateTypes: ['major'],
       enabled: false,
     },
