@@ -1,7 +1,7 @@
 # golf-etl Specification
 
 ## Purpose
-Runs the golf-etl swing pipeline on a schedule: a CronJob that polls a folder on a shared volume fed by the phone upload page, turns each uploaded swing video into a session of Claude-sized frames, and publishes it to the private rumstead/golf-sessions repo over a deploy key. Google Drive through rclone stays available as `GOLF_STORAGE=drive`. The cluster only schedules and resources the job; what the pipeline does is specified in rumstead/golf-etl.
+Runs the golf-etl swing pipeline on a schedule: a CronJob that polls a folder on a shared volume fed by the phone upload page, turns each uploaded swing video into a session of Claude-sized frames, and publishes it to the private rumstead/golf-sessions repo over a deploy key. The cluster only schedules and resources the job; what the pipeline does is specified in rumstead/golf-etl.
 
 ## Requirements
 
@@ -27,21 +27,6 @@ The CronJob SHALL use `ghcr.io/rumstead/golf-etl:latest` with `imagePullPolicy: 
 #### Scenario: New image pushed
 - **WHEN** a new `latest` image is pushed to GHCR
 - **THEN** the next scheduled run SHALL use it without a manifest change
-
-### Requirement: Drive Credentials
-The rclone Google Drive token, used only when `GOLF_STORAGE=drive`, SHALL be stored in git only as `golf-etl-rclone.sops.yaml`, rendered by KSOPS, and exposed to the pipeline as an environment variable.
-
-#### Scenario: Credentials at rest
-- **WHEN** the manifests are committed
-- **THEN** the rclone token SHALL appear only in encrypted form
-
-#### Scenario: Credentials at runtime
-- **WHEN** a run starts
-- **THEN** `RCLONE_CONFIG_GDRIVE_TOKEN` SHALL be set from the `golf-etl-rclone` Secret
-
-#### Scenario: Github mode
-- **WHEN** the CronJob runs with `GOLF_STORAGE=github`
-- **THEN** the pipeline SHALL NOT use the rclone token and SHALL authenticate to GitHub with the deploy key
 
 ### Requirement: Bounded Run Resources
 Each run SHALL request 1 CPU and 2Gi of memory and be limited to 4 CPU, 6Gi of memory, 10Gi of scratch disk, and 2 hours of wall time.
