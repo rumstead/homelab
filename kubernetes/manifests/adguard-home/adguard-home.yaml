@@ -29,6 +29,10 @@ metadata:
   namespace: adguard
 spec:
   replicas: 1
+  # Two versions must never share the config and database files.
+  strategy:
+    type: Recreate
+    rollingUpdate: null # clears the API server's default
   selector:
     matchLabels:
       app: adguard-home
