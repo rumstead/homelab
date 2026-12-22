@@ -73,7 +73,7 @@ Run every playbook from the repo root (`ansible.cfg` lives there). Each role is 
 
 ### VM resources
 
-- Control plane: 2 vCPU, 5120 MiB RAM, 10GB primary disk + 50GB persistent disk
+- Control plane: 2 vCPU, 6144 MiB RAM, 10GB primary disk + 50GB persistent disk
 - Worker: 6 vCPU, 10240 MiB RAM, 150GB primary disk + 100GB persistent disk
 - Persistent host path default: `/mnt/persistent`
 - Persistent guest path default: `/var/lib/persistent`

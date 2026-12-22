@@ -58,7 +58,7 @@ persistent_mount_path: /var/lib/persistent
 vms:
   - name: talos-controlplane
     vcpus: 2
-    memory_mib: 5120
+    memory_mib: 6144
     disk_gb: 10
     persistent_gb: 50
     mac: "52:54:00:12:34:10"
