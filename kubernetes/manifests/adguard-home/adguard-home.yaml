@@ -29,6 +29,10 @@ metadata:
   namespace: adguard
 spec:
   replicas: 1
+  # Two versions must never share the config and database files.
+  strategy:
+    type: Recreate
+    rollingUpdate: null # clears the API server's default
   selector:
     matchLabels:
       app: adguard-home
@@ -39,7 +43,7 @@ spec:
     spec:
       containers:
         - name: adguard-home
-          image: adguard/adguardhome:v0.107.80
+          image: adguard/adguardhome:v1.0.3
           ports:
             - containerPort: 53
               protocol: UDP
