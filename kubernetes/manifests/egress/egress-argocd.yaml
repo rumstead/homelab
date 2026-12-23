@@ -12,6 +12,10 @@ specs:
     egress:
       - toEntities:
           - kube-apiserver
+        toPorts:
+          - ports:
+              - port: "6443"
+                protocol: TCP
   - endpointSelector:
       matchExpressions:
         - key: app.kubernetes.io/name

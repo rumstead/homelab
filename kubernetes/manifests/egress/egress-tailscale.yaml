@@ -12,6 +12,10 @@ specs:
     egress:
       - toEntities:
           - kube-apiserver
+        toPorts:
+          - ports:
+              - port: "6443"
+                protocol: TCP
   # The operator reaches the control plane by name and DERP relays by IP,
   # like the proxies below.
   - endpointSelector:
