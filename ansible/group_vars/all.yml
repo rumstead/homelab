@@ -1,7 +1,7 @@
 ---
 # Versions. Renovate reads the comment above each pin.
 # renovate: datasource=github-releases depName=siderolabs/talos
-talos_version: v1.14.8
+talos_version: v1.14.9
 # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
 kubernetes_version: 1.37.4
 # Image Factory schematic for the vanilla metal image (no system extensions).
