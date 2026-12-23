@@ -13,6 +13,10 @@ specs:
     egress:
       - toEntities:
           - kube-apiserver
+        toPorts:
+          - ports:
+              - port: "6443"
+                protocol: TCP
       # The AdGuard provider sidecar writes records through AdGuard's API.
       - toEndpoints:
           - matchLabels:
