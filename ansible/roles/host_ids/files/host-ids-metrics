@@ -10,6 +10,9 @@ is finished through its new name before the new file is read from the start.
 - alert events are counted per signature ID, with priority, category and
   whether the alert qualifies for email. Signatures past the cap are counted
   under signature_id="other" so label cardinality stays bounded.
+- host_ids_alert_last_hit names each emailing signature and its newest source
+  and destination. They are kept off the counter, where a new address would
+  start a new series and email again.
 """
 import json
 import os
@@ -55,27 +58,49 @@ def new_lines(state):
     return lines + current_lines
 
 
-def notifies(sid, priority, category, config):
+def always_emails(signature, config):
+    return signature.startswith(tuple(config["email_signature_prefixes"]))
+
+
+def notifies(sid, priority, category, signature, config):
     if sid in config.get("quiet_signatures", []):
         return False
-    return priority == 1 or (priority == 2 and category in config["email_categories"])
+    if always_emails(signature, config):
+        return True
+    return priority == 1 and category not in config["email_excluded_categories"]
 
 
-def count_alert(alerts, alert, config):
+def endpoint(event, side):
+    address = event.get(f"{side}_ip", "")
+    port = event.get(f"{side}_port")
+    if port is None:
+        return address
+    return f"[{address}]:{port}" if ":" in address else f"{address}:{port}"
+
+
+def count_alert(alerts, last_hits, event, config):
+    alert = event.get("alert", {})
     sid = str(alert.get("signature_id", 0))
     priority = int(alert.get("severity", 3))
     category = alert.get("category", "")
+    signature = alert.get("signature", "")
     key = "|".join([sid, str(priority), category])
-    # Quiet signatures keep their own key, so the "other" bucket never emails for them.
-    quiet = sid in config.get("quiet_signatures", [])
-    if not quiet and key not in alerts and len({k.split("|")[0] for k in alerts} - {"other"}) >= config["max_signatures"]:
+    # Signatures with their own email rule keep their own key past the cap.
+    own_key = sid in config.get("quiet_signatures", []) or always_emails(signature, config)
+    if not own_key and key not in alerts and len({k.split("|")[0] for k in alerts} - {"other"}) >= config["max_signatures"]:
         key = "|".join(["other", str(priority), category])
     alerts[key] = alerts.get(key, 0) + 1
+    last_hits[key] = {
+        "signature": signature,
+        "source": endpoint(event, "src"),
+        "destination": endpoint(event, "dest"),
+    }
 
 
 def collect(metrics: Metrics, state):
     config = load_config()
     alerts = state.setdefault("alerts", {})
+    last_hits = state.setdefault("last_hits", {})
     newest_stats = None
     for line in new_lines(state):
         is_alert = '"event_type":"alert"' in line
@@ -86,7 +111,7 @@ def collect(metrics: Metrics, state):
         except ValueError:
             continue
         if is_alert:
-            count_alert(alerts, event.get("alert", {}), config)
+            count_alert(alerts, last_hits, event, config)
         else:
             newest_stats = event
     if newest_stats:
@@ -109,6 +134,8 @@ def collect(metrics: Metrics, state):
         )
     for key, count in sorted(alerts.items()):
         sid, priority, category = key.split("|", 2)
+        last_hit = last_hits.get(key, {})
+        notify = notifies(sid, int(priority), category, last_hit.get("signature", ""), config)
         metrics.add(
             "host_ids_alerts_total",
             count,
@@ -117,8 +144,18 @@ def collect(metrics: Metrics, state):
             signature_id=sid,
             priority=priority,
             category=category,
-            notify=str(notifies(sid, int(priority), category, config)).lower(),
+            notify=str(notify).lower(),
         )
+        if notify and last_hit:
+            metrics.add(
+                "host_ids_alert_last_hit",
+                1,
+                "Newest hit of each emailing signature",
+                signature_id=sid,
+                priority=priority,
+                category=category,
+                **last_hit,
+            )
     metrics.add(
         "host_ids_eve_lost_cursors_total",
         state.get("lost_cursors", 0),

@@ -33,7 +33,7 @@ data:
         {
           "type": "stat",
           "title": "Alerts that qualify for email (range)",
-          "description": "Priority 1, or priority 2 in the reviewed category list in the host_ids role",
+          "description": "Signatures the host_ids role lets email (host_ids_email_* in its defaults)",
           "id": 2,
           "datasource": {
             "type": "prometheus",
@@ -215,7 +215,7 @@ data:
         {
           "type": "timeseries",
           "title": "Alerts per hour by category",
-          "description": "Alert categories, for reviewing which priority 2 categories should email",
+          "description": "Alert categories, for reviewing which ones should email",
           "id": 5,
           "datasource": {
             "type": "prometheus",

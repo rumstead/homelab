@@ -10,11 +10,11 @@ Detects suspicious traffic on crete's uplink with Suricata, records the names cr
 Suricata SHALL inspect traffic on crete's physical uplink `eno2`, which carries traffic between the LAN or internet and both crete and the Talos VMs, in detection-only mode with the Emerging Threats Open rules updated daily. It SHALL keep the last valid rule set when an update fails validation, and SHALL NOT block traffic or listen on any network port.
 
 #### Scenario: Known-bad traffic from crete
-- **WHEN** crete requests `http://testmynids.org/uid/index.html`
+- **WHEN** crete sends an HTTP request that matches the local test rule (signature 9000001, priority 1)
 - **THEN** Suricata SHALL log an alert and an alert email SHALL be sent
 
 #### Scenario: Traffic from a VM
-- **WHEN** a pod on either Talos node requests the same URL
+- **WHEN** a pod on either Talos node requests `http://testmynids.org/uid/index.html`
 - **THEN** Suricata SHALL log an alert for it
 
 #### Scenario: No blocking
@@ -26,7 +26,11 @@ Suricata SHALL inspect traffic on crete's physical uplink `eno2`, which carries 
 - **THEN** an alert email SHALL be sent
 
 ### Requirement: Alert Email Policy
-Suricata alerts SHALL email only for priority 1, or priority 2 in a reviewed list of categories, grouped per signature and repeated at most daily, with noisy signatures suppressed in the host role.
+Suricata alerts SHALL email only for priority 1 outside the "Potential Corporate Privacy Violation" category, and for the Spamhaus DROP list at any priority. Emails SHALL be grouped per signature, repeat at most daily while the alert fires, name the signature and its latest source and destination, and SHALL NOT be followed by a resolved email. Noisy signatures SHALL be kept off email in the host role.
+
+#### Scenario: Traffic with a Spamhaus DROP network
+- **WHEN** Suricata logs a hit on a Spamhaus DROP signature, which is priority 2
+- **THEN** an alert email SHALL be sent
 
 #### Scenario: Low-priority alert
 - **WHEN** Suricata logs an alert outside the emailing set

@@ -28,26 +28,18 @@ host_ids_min_rules: 10000
 # Fraction of the new set's rules the engine must report loaded after a reload.
 host_ids_loaded_tolerance: 0.95
 
-# Alerts email for priority 1, and for priority 2 in these categories. Review
-# the list against the counts on the Suricata dashboard.
-host_ids_email_categories:
-  - Misc Attack
-  - Potentially Bad Traffic
+# Priority 1 alerts email, except in these categories.
+host_ids_email_excluded_categories:
+  - Potential Corporate Privacy Violation
+# Signatures whose name starts with one of these email at any priority.
+host_ids_email_signature_prefixes:
+  - ET DROP Spamhaus DROP Listed
 # Alert signatures counted individually; later ones are counted as "other".
 host_ids_max_signatures: 200
 # Signature IDs that proved noisy. Suppressed alerts are neither logged nor counted.
 host_ids_suppressed_signatures: []
 # Signature IDs that are counted for the dashboard but never email.
-host_ids_quiet_signatures:
-  - 2026888  # DNS query for a .icu domain
-  - 2026889  # .icu domain in TLS SNI
-  - 2027757  # DNS query for a .to domain
-  - 2027758  # DNS query for a .cc domain
-  - 2027863  # DNS query for a .biz domain
-  - 2027867  # DNS query for a .life domain
-  - 2027868  # DNS query for a .work domain
-  - 2029340  # TLS handshake failure (iCloud Private Relay through the exit node)
-  - 2038646  # notion.so in TLS SNI
+host_ids_quiet_signatures: []
 
 # Local test rule: alerts on a request carrying this string, e.g.
 #   curl http://192.168.1.1/homelab-ids-test-7f3a9c2e

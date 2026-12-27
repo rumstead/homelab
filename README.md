@@ -90,7 +90,7 @@ Gateway configuration: [kubernetes/manifests/gateway/homelab-gateway.yaml](kuber
 
 **Host scanning on crete** (`host_scanning` role): daily Trivy over the binaries in `/usr/local/bin`, `~/.local/bin` and `~/go/bin` (accepted findings, with expiries, in the role defaults), a weekly Lynis audit, and hourly update health.
 
-**Intrusion detection** (`host_ids` role): Suricata watches `eno2` in IDS mode; alerts are logged to `/var/log/host-ids/eve.json`. Priority 1 alerts and priority 2 alerts in `host_ids_email_categories` email, except signatures in `host_ids_quiet_signatures`, which only appear on the Suricata dashboard.
+**Intrusion detection** (`host_ids` role): Suricata watches `eno2` in IDS mode; alerts are logged to `/var/log/host-ids/eve.json`. Priority 1 alerts outside `host_ids_email_excluded_categories` and hits on the Spamhaus DROP list (`host_ids_email_signature_prefixes`) email, grouped per signature, with no resolved email. Everything else, and any signature in `host_ids_quiet_signatures`, only appears on the Suricata dashboard.
 
 **DNS blocking:** AdGuard also uses HaGeZi's Threat Intelligence Feeds list. If it blocks something legitimate, allowlist the domain in AdGuard's custom rules (`@@||example.com^`), or turn the list off under Filters, DNS blocklists. AdGuard's rate limit is off (0): the whole house reaches it through the router as one client.
 
