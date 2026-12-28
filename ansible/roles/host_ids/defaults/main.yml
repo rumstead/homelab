@@ -39,7 +39,8 @@ host_ids_max_signatures: 200
 # Signature IDs that proved noisy. Suppressed alerts are neither logged nor counted.
 host_ids_suppressed_signatures: []
 # Signature IDs that are counted for the dashboard but never email.
-host_ids_quiet_signatures: []
+host_ids_quiet_signatures:
+  - 2064797 # D-Link SSDP injection: matches ordinary UPnP discovery
 
 # Local test rule: alerts on a request carrying this string, e.g.
 #   curl http://192.168.1.1/homelab-ids-test-7f3a9c2e
