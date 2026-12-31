@@ -114,6 +114,41 @@
     - "'0.0.0.0/0' not in ((tailscale_exit_node_prefs.stdout | from_json).AdvertiseRoutes | default([]) | list)"
   changed_when: true
 
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: Install the Apple QUIC reject rules
+  ansible.builtin.copy:
+    src: exit-node-apple-quic.nft
+    dest: /etc/exit-node-apple-quic.nft
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart exit-node-apple-quic
+
+- name: Install the Apple QUIC reject service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/exit-node-apple-quic.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Reject Apple QUIC from exit node clients
+      After=nftables.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/sbin/nft -f /etc/exit-node-apple-quic.nft
+      ExecStop=/usr/sbin/nft delete table inet exit_node_apple_quic
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart exit-node-apple-quic
+
 # Every minute, crete's own view of its tailnet state goes to node_exporter,
 # so an alert fires when the control server marks crete offline while
 # tailscaled is still running.
@@ -173,6 +208,13 @@
 - name: Enable the Tailscale health metrics timer
   ansible.builtin.systemd_service:
     name: tailscale-health-metrics.timer
+    enabled: true
+    state: started
+  ignore_errors: "{{ ansible_check_mode }}"  # noqa: ignore-errors
+
+- name: Enable the Apple QUIC reject service
+  ansible.builtin.systemd_service:
+    name: exit-node-apple-quic.service
     enabled: true
     state: started
   ignore_errors: "{{ ansible_check_mode }}"  # noqa: ignore-errors

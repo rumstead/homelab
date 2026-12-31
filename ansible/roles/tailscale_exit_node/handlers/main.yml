@@ -6,3 +6,11 @@
 - name: Reload systemd for tailscale health
   ansible.builtin.systemd_service:
     daemon_reload: true
+
+- name: Restart exit-node-apple-quic
+  ansible.builtin.systemd_service:
+    name: exit-node-apple-quic.service
+    daemon_reload: true
+    state: restarted
+  # In check mode the unit does not exist before the first run.
+  ignore_errors: "{{ ansible_check_mode }}"  # noqa: ignore-errors
