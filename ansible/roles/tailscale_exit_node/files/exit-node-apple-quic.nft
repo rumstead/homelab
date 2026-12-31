@@ -1,5 +1,4 @@
-# Apple's relay sends QUIC packets larger than tailscale0's MTU and does not
-# recover when they are dropped. Rejecting QUIC makes clients use TCP.
+# Clients fall back to TCP, which adapts to tailscale0's MTU.
 table inet exit_node_apple_quic
 delete table inet exit_node_apple_quic
 table inet exit_node_apple_quic {
