@@ -1,0 +1,10 @@
+# Clients fall back to TCP, which adapts to tailscale0's MTU.
+table inet exit_node_apple_quic
+delete table inet exit_node_apple_quic
+table inet exit_node_apple_quic {
+  chain forward {
+    type filter hook forward priority filter - 10; policy accept;
+    iifname "tailscale0" ip daddr 17.0.0.0/8 udp dport 443 counter reject with icmp port-unreachable
+    iifname "tailscale0" ip6 daddr 2620:149::/32 udp dport 443 counter reject with icmpv6 port-unreachable
+  }
+}
